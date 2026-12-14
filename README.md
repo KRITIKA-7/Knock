@@ -83,3 +83,9 @@ Expected response:
 ```json
 {"status": "ok"}
 ```
+
+## Production Deployment (Vercel + Render)
+
+- **Frontend (`front/`) on Vercel:** Set **Root Directory** to `front` and add `NEXT_PUBLIC_API_URL` pointing to your Render backend URL.
+- **Backend (`backend/`) on Render:** Deploy via [render.yaml](render.yaml) (Free tier) and set `BASE_URL`, `FRONTEND_URL`, `GEMINI_API_KEY`, `GITHUB_TOKEN`, `GITHUB_CLIENT_ID`, and `GITHUB_CLIENT_SECRET`.
+- **GitHub OAuth App:** Set **Homepage URL** to your Vercel URL and **Authorization callback URL** to `https://<your-render-url>/auth/github/callback`.
