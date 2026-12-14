@@ -1,0 +1,366 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --bg: #07080a;
+  --bg-subtle: #0c0e14;
+  --bg-card: #0f121a;
+  --bg-hover: #161b26;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-subtle: rgba(255, 255, 255, 0.05);
+  --border-focus: rgba(99, 114, 241, 0.6);
+  --text: #f7f9fa;
+  --text-muted: #9ba1ad;
+  --text-faint: #686e7a;
+  --accent: #5e6ad2;
+  --accent-glow: rgba(94, 106, 210, 0.35);
+  --accent-hover: #6e7be0;
+  --accent-text: #ffffff;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f8fafc;
+    --bg-subtle: #ffffff;
+    --bg-card: #ffffff;
+    --bg-hover: #f1f5f9;
+    --border: rgba(0, 0, 0, 0.08);
+    --border-subtle: rgba(0, 0, 0, 0.04);
+    --border-focus: rgba(94, 106, 210, 0.5);
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --text-faint: #94a3b8;
+    --accent: #5e6ad2;
+    --accent-glow: rgba(94, 106, 210, 0.2);
+    --accent-hover: #4f5bb5;
+    --accent-text: #ffffff;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html,
+body {
+  max-width: 100vw;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Typography scale fixes: ensures no tiny unreadable text */
+.text-xs {
+  font-size: 13.5px !important;
+  line-height: 1.4 !important;
+}
+
+.text-sm {
+  font-size: 15.5px !important;
+  line-height: 1.55 !important;
+}
+
+.text-base {
+  font-size: 17px !important;
+  line-height: 1.6 !important;
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+  transition: background 0.2s ease;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* Linear-style quiet focus ring */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 1px divider utility */
+.divider {
+  border-bottom: 1px solid var(--border);
+}
+
+/* Linear row utility with smooth micro-transition */
+.linear-row {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s ease;
+}
+.linear-row:hover {
+  background-color: var(--bg-hover);
+}
+
+/* Elevated container card with specular top highlight & soft glow hover response */
+.linear-card {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: border-color 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.22s ease;
+}
+.linear-card:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Primary button: Crisp top specular highlight with vibrant glow */
+.btn-primary {
+  background: linear-gradient(180deg, #6473ec 0%, #515ec9 100%);
+  color: var(--accent-text);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 0 16px -2px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  padding: 0 18px;
+  height: 42px;
+  font-size: 15px;
+  font-weight: 500;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #707ff5 0%, #5866d6 100%);
+  box-shadow: 0 4px 20px -2px rgba(94, 106, 210, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transform: translateY(-1px);
+}
+.btn-primary:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.btn-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Secondary / quiet button: visually quiet with subtle border illumination */
+.btn-secondary {
+  background-color: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  padding: 0 16px;
+  height: 42px;
+  font-size: 15px;
+  font-weight: 400;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg-hover);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  transform: translateY(-0.5px);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+}
+.btn-secondary:active:not(:disabled) {
+  transform: translateY(0.5px) scale(0.985);
+}
+.btn-secondary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Minimal neutral tags, color only for contradicted / not-owned / strong */
+.tag-neutral {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 5px;
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #a1a7b4;
+  transition: all 0.15s ease;
+}
+
+.tag-strong {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 5px;
+  background-color: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #34d399;
+  box-shadow: 0 0 12px -2px rgba(16, 185, 129, 0.2);
+}
+
+.tag-contradicted {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 5px;
+  background-color: rgba(244, 63, 94, 0.1);
+  border: 1px solid rgba(244, 63, 94, 0.3);
+  color: #fb7185;
+  box-shadow: 0 0 12px -2px rgba(244, 63, 94, 0.2);
+}
+
+.tag-warning {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 5px;
+  background-color: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  color: #fbbf24;
+  box-shadow: 0 0 12px -2px rgba(245, 158, 11, 0.2);
+}
+
+/* Soothing status pills for claim results & evidence gate */
+.badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  border-radius: 9999px;
+  letter-spacing: 0.01em;
+  transition: all 0.15s ease;
+}
+
+.badge-pill-verified {
+  background-color: rgba(16, 185, 129, 0.12);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.badge-pill-supported {
+  background-color: rgba(20, 184, 166, 0.12);
+  color: #2dd4bf;
+  border: 1px solid rgba(20, 184, 166, 0.25);
+}
+
+.badge-pill-neutral {
+  background-color: rgba(255, 255, 255, 0.04);
+  color: #94a3b8;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.badge-pill-warning {
+  background-color: rgba(245, 158, 11, 0.12);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.badge-pill-danger {
+  background-color: rgba(244, 63, 94, 0.12);
+  color: #fb7185;
+  border: 1px solid rgba(244, 63, 94, 0.25);
+}
+
+/* Interactive focus style for form inputs */
+input[type="text"]:focus,
+input[type="file"]:focus,
+textarea:focus,
+select:focus {
+  border-color: #5e6ad2 !important;
+  box-shadow: 0 0 0 2px rgba(94, 106, 210, 0.3) !important;
+  outline: none !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* Monospace code styling */
+pre, code {
+  font-family: 'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Smooth Keyframe Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(94, 106, 210, 0.45);
+  }
+  50% {
+    opacity: 0.88;
+    box-shadow: 0 0 16px 3px rgba(94, 106, 210, 0.3);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 2.5s infinite ease-in-out;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
