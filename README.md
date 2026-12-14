@@ -57,7 +57,7 @@ ENV=development OFFLINE_STUBS=1 uvicorn backend.app.main:app --reload --port 800
 In a second terminal, install and run the Next.js frontend (which proxies `/api/*` and `/auth/*` to `http://localhost:8000` so cookies remain same-origin on `http://localhost:3000`):
 
 ```bash
-cd frontend
+cd front
 npm install
 npm run dev
 ```
