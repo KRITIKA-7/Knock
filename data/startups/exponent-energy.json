@@ -1,0 +1,47 @@
+{
+  "slug": "exponent-energy",
+  "name": "Exponent Energy",
+  "one_liner": "Full-stack 15-minute EV rapid-charging e^pump power electronics, thermal management, and BMS firmware.",
+  "domain": "embedded-firmware",
+  "tech_stack": [
+    "C",
+    "C++",
+    "Embedded Linux",
+    "CAN Bus",
+    "FreeRTOS",
+    "Python"
+  ],
+  "hard_problems": [
+    {
+      "id": "exp-rapid-charge-thermal",
+      "title": "Cell-level thermal derating and lithium-plating bounds during 15-minute rapid charges",
+      "description": "Computing dynamic current trajectories inside embedded BMS loops across aging LFP cells without exceeding thermal headroom."
+    },
+    {
+      "id": "exp-bms-epump-handshake",
+      "title": "Deterministic CAN bus safety interlocks between vehicle BMS and e^pump rectifiers",
+      "description": "Guaranteeing fail-safe contactor isolation and real-time HVAC cooling flow control under cable noise and transient faults."
+    },
+    {
+      "id": "exp-grid-buffering-control",
+      "title": "DC-link power buffering on constrained urban commercial grid feeders",
+      "description": "Coordinating local stationary buffer discharge with multi-bay EV fleet charging demand in embedded charger controllers."
+    }
+  ],
+  "founder": {
+    "name": "Arun Vinayak",
+    "role": "Co-Founder & CEO",
+    "email": "arun@exponent.energy",
+    "x_handle": null,
+    "linkedin": null
+  },
+  "founders": "Arun Vinayak (CEO), Sanjay Byalal Jagannath",
+  "started_in": "2020",
+  "headquarters": "Bengaluru, India",
+  "funding_stage": "Series B+",
+  "investment": "~$65M-$69M total (incl. $26.4M Series B Dec 2023 & INR 200 Cr / ~$21.1M Series B2 June 2026)",
+  "lead_investors": "360 ONE Asset, TDK Ventures, Hitachi Ventures, Eight Roads Ventures, Lightspeed",
+  "growth": "Scaling 15-minute rapid-charging e^pump stations & battery packs across commercial EV fleets in India",
+  "website": "https://www.exponent.energy",
+  "current_project": "15-minute EV rapid-charging e^pump stations, active HVAC thermal loop & proprietary BMS firmware"
+}

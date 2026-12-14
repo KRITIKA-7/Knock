@@ -1,0 +1,47 @@
+{
+  "slug": "agnext",
+  "name": "AgNext Technologies",
+  "one_liner": "Rapid AI spectroscopy and computer-vision platform (Qualix) for food, grain, and commodity quality assay.",
+  "domain": "applied-ml-vision",
+  "tech_stack": [
+    "Python",
+    "PyTorch",
+    "TensorFlow",
+    "OpenCV",
+    "FastAPI",
+    "PostgreSQL"
+  ],
+  "hard_problems": [
+    {
+      "id": "agnext-nir-spectral-calibration",
+      "title": "Chemometric NIR spectral calibration drift across harvest regions",
+      "description": "Near-infrared absorbance curves shift nonlinearly with ambient humidity, crop moisture, and regional cultivars during procurement-gate testing."
+    },
+    {
+      "id": "agnext-embedded-spectrometer",
+      "title": "Sub-second multimodal fusion of spectroscopy and RGB defect vision",
+      "description": "Combining physical kernel morphology segmentation with spectral chemical composition signatures on field-portable analyzers."
+    },
+    {
+      "id": "agnext-multi-commodity-transfer",
+      "title": "Few-shot model onboarding across new spice, tea, and dairy varieties",
+      "description": "Reducing wet-lab reference assay sample requirements when expanding Qualix quality models to regional grain mandates."
+    }
+  ],
+  "founder": {
+    "name": "Taranjeet Singh Bhamra",
+    "role": "Founder & CEO",
+    "email": "contact@agnext.in",
+    "x_handle": null,
+    "linkedin": null
+  },
+  "founders": "Taranjeet Singh Bhamra (CEO), Mrigank Sharad, Sparsh Kaur",
+  "started_in": "2016",
+  "headquarters": "Mohali, India",
+  "funding_stage": "Series A",
+  "investment": "~$34M+ total (incl. $21M Series A & 2025 extension)",
+  "lead_investors": "Alpha Wave Global, Novo Holdings",
+  "growth": "~127 employees; INR 31.1 Cr FY25 revenue",
+  "website": "https://agnext.com",
+  "current_project": "Qualix rapid AI spectroscopy and computer vision platform for grain, tea, spices & dairy"
+}

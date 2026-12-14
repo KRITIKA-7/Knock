@@ -1,0 +1,41 @@
+slug,name,website,discovery_source,discovery_url,batch_or_cohort,github_org,country,stage,seed_source
+experimind-labs,Experimind Labs,https://experimindlabs.com,AIC Nitte,https://aicnitte.com/cohort-4/,AIC Nitte Cohort 4,,India,early,agent-suggested
+doctek-innovation,Doctek Innovation,https://doctek.in,AIC Nitte,https://aicnitte.com/cohort-4/,AIC Nitte Cohort 4,,India,early,agent-suggested
+dtlabz,DTLabz,https://www.dtlabz.com,Sahyadri SHINE,https://shine.sahyadri.edu.in/,SHINE Mangaluru,,India,early,agent-suggested
+rdl-technologies,RDL Technologies,https://www.rdltech.in,Sahyadri SHINE,https://shine.sahyadri.edu.in/,SHINE Mangaluru,,India,established,agent-suggested
+inunity,InUnity,https://inunity.in,Sahyadri SHINE,https://shine.sahyadri.edu.in/,SHINE Mangaluru,,India,early,agent-suggested
+sahynex,Sahynex,https://www.sahynex.com,Sahyadri SHINE,https://shine.sahyadri.edu.in/,SHINE Mangaluru,,India,early,agent-suggested
+baeru,Baeru,https://baeru.in,First-party site (Coastal Karnataka),https://baeru.in/,Coastal Karnataka,,India,early,agent-suggested
+iniya-bioprobes,Iniya Bioprobes,https://iniyabioprobes.in,Startup Karnataka Elevate (cited on site),https://iniyabioprobes.in/,ELEVATE 2024,,India,early,agent-suggested
+microleer,Microleer,https://www.microleer.com,Startup Karnataka portal (unverified domain),https://eitbt.karnataka.gov.in/startup/public,Elevate Karnataka,,India,early,agent-suggested
+okulo-aerospace,Okulo Aerospace,https://www.okuloaerospace.com,Inc42 / Ericsson Challenge,https://inc42.com/buzz/meet-the-startups-that-won-the-ericsson-innovation-challenge-2026/,Elevate / DeepTech,,India,early,agent-suggested
+fyllo,Fyllo,https://www.fyllo.in,Inc42 Profile,https://inc42.com/startups/how-fyllo-firms-up-farm-decisions-using-iot-and-precision-weather-forecasts/,Karnataka Agritech,,India,growth,agent-suggested
+kisan-katha,Kisan Katha,https://kisankatha.in,First-party site (no incubator listing verified),https://kisankatha.in/,Pre-registered Beta,,India,early,agent-suggested
+fasal,Fasal,https://www.fasal.co,Inc42 Feature,https://inc42.com/features/the-ai-layer-powering-indias-farms/,Agritech AI,,India,growth,agent-suggested
+satsure,SatSure,https://www.satsure.co,Inc42 Funding,https://inc42.com/buzz/centres-antariksh-vc-fund-leads-satsures-%e2%82%b9200-cr-series-b-round/,Series B Earth Observation,,India,established,agent-suggested
+cropin,Cropin,https://www.cropin.com,Inc42 Coverage,https://inc42.com/buzz/cropin-trims-net-loss-to-inr-62-87-cr-in-fy24/,Bengaluru Agritech SaaS,,India,established,agent-suggested
+intello-labs,Intello Labs,https://www.intellolabs.com,Inc42 / C-CAMP Climate,https://inc42.com/buzz/agritech-startup-intello-labs-bags-funding-to-meet-working-capital-requirements/,C-CAMP Climate,,India,growth,agent-suggested
+savemom,Savemom,https://www.savemom.in,DERBI Foundation Bengaluru,https://derbifoundation.com/portfolio-startups/,DERBI Healthtech,,India,growth,agent-suggested
+bagmo,Bagmo,https://www.bagmo.in,DERBI Foundation Bengaluru,https://derbifoundation.com/portfolio-startups/,DERBI Healthtech,,India,growth,agent-suggested
+vidcare-innovations,Vidcare Innovations,https://www.vidcare.in,DERBI Foundation Bengaluru,https://derbifoundation.com/portfolio-startups/,DERBI Healthtech,,India,early,agent-suggested
+neuphony,Neuphony,https://neuphony.com,DERBI Foundation Bengaluru (note: ceased ops Oct 2024),https://derbifoundation.com/portfolio-startups/,DERBI Healthtech AI,,India,early,agent-suggested
+ultrainstinct,UltraInstinct,https://ultrainstinct.ai,DERBI Foundation Bengaluru,https://derbifoundation.com/portfolio-startups/,DERBI AI,,India,early,agent-suggested
+machstatz,MachStatz,https://machstatz.com,DERBI Foundation Bengaluru,https://derbifoundation.com/portfolio-startups/,DERBI SaaS / IIoT,,India,established,agent-suggested
+livestockify,Livestockify,https://livestockify.com,First-party site (unverified T-Hub claim),https://livestockify.com/,Agritech IoT,,India,early,agent-suggested
+rythuvoice,RythuVoice,https://rythuvoice.com,First-party site (unverified T-Hub claim),https://rythuvoice.com/,Voice AI Agritech,,India,early,agent-suggested
+niqo-robotics,Niqo Robotics,https://niqorobotics.com,Inc42 Funding,https://inc42.com/buzz/niqo-robotics-bags-13-mn-to-offer-ai-powered-spraying-services/,Series B Robotics,,India,growth,agent-suggested
+sarvam-ai,Sarvam AI,https://www.sarvam.ai,Inc42 Coverage,https://inc42.com/buzz/sarvam-ai-launches-dictation-api-for-english-22-indian-languages/,IndiaAI Mission,,India,established,agent-suggested
+soket-ai,Soket AI,https://soket.ai,Inc42 Funding,https://inc42.com/buzz/soket-ai-raises-4-mn-from-bajaj-finserv-to-expand-its-ai-model-horizon/,IndiaAI Mission,,India,early,agent-suggested
+neysa,Neysa,https://neysa.ai,Inc42 Funding,https://inc42.com/buzz/cci-clears-blackstones-investment-in-ai-cloud-startup-neysa/,AI Cloud Unicorn,,India,established,agent-suggested
+rapidcanvas,RapidCanvas,https://www.rapidcanvas.ai,Inc42 Funding,https://inc42.com/buzz/enterprise-ai-startup-rapidcanvas-nets-29-mn-to-expand-gtm-teams/,2026 Series B,,India,growth,agent-suggested
+matters-ai,Matters.AI,https://www.matters.ai,Inc42 Funding,https://inc42.com/buzz/data-security-startup-matters-ai-nets-%e2%82%b9115-cr-from-tanglin-venture-partners-others/,2026 Pre-Series A,,India,growth,agent-suggested
+simplismart,Simplismart,https://simplismart.ai,Inc42 Funding,https://inc42.com/buzz/simplismart-bags-14-mn-to-expand-ai-inference-platform/,Series B AI Infra,,India,growth,agent-suggested
+revrag-ai,RevRag AI,https://www.revrag.ai,Inc42 Funding,https://inc42.com/buzz/fintech-saas-startup-revrag-ai-nets-2-5-mn-to-build-ai-relationship-managers-for-lenders-and-insurers/,Seed Applied AI,,India,early,agent-suggested
+live2-ai,Live2.ai,https://live2.ai,Inc42 Funding,https://inc42.com/buzz/live2-ai-raises-%e2%82%b9130-cr-to-scale-ai-marketing-saas-platform/,Pre-Series B SaaS AI,,India,growth,agent-suggested
+produktiv-ai,produktiv.ai,https://www.produktiv.ai,Inc42 Watchlist,https://inc42.com/startups/30-startups-to-watch-startups-that-caught-our-eye-in-september-2025/,Pre-Seed Enterprise AI,,India,early,agent-suggested
+vecton-ai,Vecton AI,https://www.vecton.ai,Inc42 Feature,https://inc42.com/features/can-indian-startups-win-the-ai-inference-race/,Pre-Seed Applied AI,,India,early,agent-suggested
+even-healthcare,Even Healthcare,https://even.in,Inc42 Funding,https://inc42.com/buzz/from-even-health-to-the-pant-project-indian-startups-raised-over-184-mn-this-week/,Series B Healthtech,,India,growth,agent-suggested
+confido-health,Confido Health,https://www.confidohealth.com,Inc42 Funding,https://inc42.com/buzz/confido-health-raises-12-5-mn-to-automate-healthcare-administration-with-ai/,Series A Healthtech,,India,growth,agent-suggested
+reveal-healthtech,Reveal HealthTech,https://www.revealhealthtech.com,Inc42 Peer Coverage,https://inc42.com/buzz/ai-healthtech-startup-august-ai-in-talks-to-raise-4-mn-from-peak-xv/,Series A Healthtech SaaS,,India,growth,agent-suggested
+froncort-ai,Froncort.AI,https://www.froncort.ai,Inc42 Funding,https://inc42.com/buzz/froncort-ai-raises-2-3-mn-from-google-org-to-expand-ai-based-disease-surveillance/,Google.org Grant,,India,early,agent-suggested
+bull-agritech,Bull Agritech,https://bullagritech.com,Inc42 Funding Roundup,https://inc42.com/buzz/from-darwinbox-to-insurancedekho-indian-startups-raised-386-mn-this-week/,Pre-Seed Agritech,,India,early,agent-suggested

@@ -1,0 +1,47 @@
+{
+  "slug": "qure-ai",
+  "name": "Qure.ai",
+  "one_liner": "Clinical radiology AI for chest X-ray, head CT triage, and lung-cancer care coordination.",
+  "domain": "applied-ml-vision",
+  "tech_stack": [
+    "Python",
+    "PyTorch",
+    "ONNX Runtime",
+    "MONAI",
+    "Docker",
+    "Kubernetes"
+  ],
+  "hard_problems": [
+    {
+      "id": "qure-domain-shift-scanners",
+      "title": "Cross-vendor X-ray and CT domain shift on low-dose hospital scanners",
+      "description": "Diagnostic models encounter severe covariate shift across heterogeneous DICOM reconstruction kernels, detector noise profiles, and portable triage scanners."
+    },
+    {
+      "id": "qure-false-positive-nodule",
+      "title": "Minimizing false positives in pulmonary nodule and intracranial hemorrhage triage",
+      "description": "Maintaining strict FDA specificity guarantees across multi-site clinical populations while catching subtle early-stage lesions on slice-limited CT series."
+    },
+    {
+      "id": "qure-airgapped-pacs-routing",
+      "title": "Zero-downtime DICOM routing inside air-gapped clinical PACS networks",
+      "description": "Orchestrating multi-model GPU inference queues and deterministic triage SLA escalation inside hospital firewalls with intermittent cloud connectivity."
+    }
+  ],
+  "founder": {
+    "name": "Prashant Warier",
+    "role": "Co-Founder & CEO",
+    "email": "careers@qure.ai",
+    "x_handle": null,
+    "linkedin": null
+  },
+  "founders": "Prashant Warier (CEO), Pooja Rao",
+  "started_in": "2016",
+  "headquarters": "Mumbai, India",
+  "funding_stage": "Series D",
+  "investment": "$121M-$125M+ total (incl. $65M Series D, Sept 2024)",
+  "lead_investors": "Lightspeed Venture Partners, 360 ONE Asset, Novo Holdings, Merck GHI, Kae Capital",
+  "growth": "~420-520+ employees; 4,500+ healthcare facilities across 100+ countries; 250+ US hospitals; 36 FDA-cleared findings",
+  "website": "https://www.qure.ai",
+  "current_project": "qXR & qER radiology AI suite plus qTrack and Aira lung-cancer care coordination platforms"
+}

@@ -1,0 +1,11 @@
+In Sasya's Community.jsx, I chose client-first sync using localStorage ('sasya_community_posts_v6') and polling via syncCommentsFromBackend. To merge backend comments, I deduplicated by checking author and trimmed content (c.content?.trim() === bc.content?.trim()), synthesizing IDs prefixed with 'cloud_'. This avoided complex sync infrastructure, giving instant UI hydration offline in rural fields.
+
+What breaks first after 6-18 hours offline:
+1. False duplicate suppression: Deduplicating on (author + content) means if a farmer posts identical updates hours apart, the second is dropped on reconnection.
+2. Unordered reconciliation: Synthesizing IDs with Date.now() provides no causal ordering. Without Lamport clocks or vector clocks, comments interleave unpredictably across devices.
+3. Quota limits and network spike: Storing post JSON in localStorage risks the 5MB browser quota. Also, syncCommentsFromBackend fires parallel Promise.all fetches across all posts on reconnection, spiking backend load.
+
+What I would change for Hyperbase:
+1. Replace localStorage with IndexedDB append-only logs, tagging each mutation with a UUIDv4 and Lamport timestamp.
+2. Use an operation-based log or CRDT (like LWW-Element-Set) so offline edits converge deterministically instead of matching content strings.
+3. Batch queued mutations into delta sync requests with exponential backoff and jitter rather than unthrottled Promise.all polling.

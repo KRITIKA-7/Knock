@@ -1,6 +1,6 @@
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pydantic import BaseModel, Field, ValidationError
 
 from backend.app.config import is_weak_match, settings
@@ -13,9 +13,10 @@ from backend.app.schemas import (
     StartupProfile,
     Verdict,
 )
+from backend.app.services.domain_taxonomy import classify_domain_relation, get_domain_name
 from backend.app.services.llm_client import call_llm, invalidate_llm_cache
 
-PROMPT_VERSION = "v2"
+PROMPT_VERSION = "v3"
 
 BUILTIN_TECHNOLOGIES = {
     "sqlite",
@@ -115,6 +116,7 @@ class _ReportIndexes:
     lang_strength_global: dict[str, tuple[float, str]]
     code_refs_by_project: dict[str, list[_CodeEvidenceItem]]
     code_refs_global: list[_CodeEvidenceItem]
+    claim_texts_by_project: dict[str, list[str]] = field(default_factory=dict)
 
 
 def _clamp01(val: float) -> float:
@@ -139,6 +141,93 @@ def _extract_json_object(raw: str) -> str:
     if start != -1 and end != -1 and end > start:
         return text[start : end + 1]
     return text
+
+
+def _domain_relation_weight(relation: str) -> float:
+    if relation == "in_domain":
+        return settings.fit_project_in_domain_weight
+    if relation == "adjacent":
+        return settings.fit_project_adjacent_domain_weight
+    if relation == "other":
+        return settings.fit_project_other_domain_weight
+    return 1.0
+
+
+def compute_project_domain_weights(
+    report: EvidenceReport,
+    interest_domains: list[str] | None,
+    project_domains: dict[str, list[str]] | None,
+) -> dict[str, dict]:
+    selected = [d.strip() for d in (interest_domains or []) if d and d.strip()]
+    tags_by_proj = {k.strip().lower(): list(v) for k, v in (project_domains or {}).items()}
+    proj_names: dict[str, str] = {}
+    for ps in report.projects:
+        proj_names.setdefault(ps.project_name.strip().lower(), ps.project_name)
+    for res in report.results:
+        proj_names.setdefault(res.project_name.strip().lower(), res.project_name)
+    for k in tags_by_proj:
+        proj_names.setdefault(k, k)
+
+    weights_out: dict[str, dict] = {}
+    for pkey, canon in proj_names.items():
+        tags = tags_by_proj.get(pkey, [])
+        if selected:
+            rel = classify_domain_relation(tags, selected)
+            w = _domain_relation_weight(rel)
+        else:
+            rel = "unselected"
+            w = 1.0
+        weights_out[pkey] = {
+            "project_name": canon,
+            "domains": tags,
+            "relation": rel,
+            "weight": round(w, 4),
+        }
+    return weights_out
+
+
+def apply_startup_interest_ranking(
+    fit: FitResult,
+    startup: StartupProfile,
+    interest_domains: list[str] | None,
+) -> FitResult:
+    selected = [d.strip() for d in (interest_domains or []) if d and d.strip()]
+    base_overall = fit.overall
+    startup_dom_name = get_domain_name(startup.domain)
+    if selected and startup.domain in selected:
+        rank_idx = selected.index(startup.domain) + 1
+        boost = round(max(0.0, settings.startup_interest_boost), 4)
+        ranking_score = round(base_overall + boost, 4)
+        reason = (
+            f"Boosted (+{boost:.2f}): startup domain '{startup_dom_name}' ({startup.domain}) "
+            f"matches your #{rank_idx} interest."
+        )
+        return fit.model_copy(
+            update={
+                "base_overall": base_overall,
+                "interest_boost": boost,
+                "ranking_score": ranking_score,
+                "interest_match": True,
+                "interest_rank": rank_idx,
+                "ranking_reason": reason,
+            }
+        )
+
+    reason = (
+        f"No interest boost: startup domain '{startup_dom_name}' ({startup.domain}) is outside your selected interests."
+        if selected
+        else None
+    )
+    return fit.model_copy(
+        update={
+            "base_overall": base_overall,
+            "interest_boost": 0.0,
+            "ranking_score": base_overall,
+            "interest_match": False,
+            "interest_rank": None,
+            "ranking_reason": reason,
+        }
+    )
 
 
 def _verdict_weight(verdict: Verdict) -> float:
@@ -203,7 +292,10 @@ def _collect_verified_claims(report: EvidenceReport) -> list[dict]:
     return items
 
 
-def _build_report_indexes(report: EvidenceReport) -> _ReportIndexes:
+def _build_report_indexes(
+    report: EvidenceReport,
+    project_domain_weights: dict[str, dict] | None = None,
+) -> _ReportIndexes:
     project_canon: dict[str, str] = {}
     project_repo: dict[str, str] = {}
     ref_lookup: dict[tuple[str, str, str], EvidenceRef] = {}
@@ -228,7 +320,9 @@ def _build_report_indexes(report: EvidenceReport) -> _ReportIndexes:
         canon_proj = project_canon.setdefault(proj_key, r.project_name)
         if r.matched_repo:
             project_repo.setdefault(proj_key, r.matched_repo)
-        weight = _verdict_weight(r.verdict)
+        dom_info = (project_domain_weights or {}).get(proj_key)
+        dom_w = float(dom_info["weight"]) if dom_info is not None else 1.0
+        weight = _verdict_weight(r.verdict) * dom_w
         proj_deps = dep_strength_by_project.setdefault(proj_key, {})
         proj_langs = lang_strength_by_project.setdefault(proj_key, {})
         proj_code_refs = code_refs_by_project.setdefault(proj_key, [])
@@ -265,6 +359,14 @@ def _build_report_indexes(report: EvidenceReport) -> _ReportIndexes:
                 proj_code_refs.append(item)
                 code_refs_global.append(item)
 
+    claim_texts_by_project: dict[str, list[str]] = {}
+    for res in report.results:
+        if res.verdict in (Verdict.STRONG, Verdict.MODERATE):
+            res_key = res.project_name.strip().lower()
+            claim_texts_by_project.setdefault(res_key, []).append(res.claim_text.lower())
+            if res.verification_answer:
+                claim_texts_by_project[res_key].append(res.verification_answer.lower())
+
     return _ReportIndexes(
         project_canon=project_canon,
         project_repo=project_repo,
@@ -276,6 +378,7 @@ def _build_report_indexes(report: EvidenceReport) -> _ReportIndexes:
         lang_strength_global=lang_strength_global,
         code_refs_by_project=code_refs_by_project,
         code_refs_global=code_refs_global,
+        claim_texts_by_project=claim_texts_by_project,
     )
 
 
@@ -377,6 +480,7 @@ def _global_tech_overlap(
 def _build_prompt(verified_claims: list[dict], startup: StartupProfile) -> str:
     startup_payload = {
         "domain": startup.domain,
+        "domain_name": get_domain_name(startup.domain),
         "tech_stack": startup.tech_stack,
         "hard_problems": [p.model_dump() for p in startup.hard_problems],
     }
@@ -412,6 +516,71 @@ def _match_strength(match: FitMatch, indexes: _ReportIndexes) -> float:
     if not weights:
         return 0.0
     return max(0.0, min(1.0, (sum(weights) / len(weights)) / strong_w))
+
+
+def _derive_match_relation(
+    project_name: str,
+    startup_problem_id: str | None,
+    startup: StartupProfile,
+    evidence_refs: list[EvidenceRef],
+    indexes: _ReportIndexes,
+) -> RelationType:
+    proj_key = project_name.strip().lower()
+    if startup_problem_id is None:
+        overlap, _ = _project_tech_overlap(project_name, startup, indexes)
+        return "direct" if len(overlap) > 0 else "adjacent"
+
+    prob = next((p for p in startup.hard_problems if p.id == startup_problem_id), None)
+    if prob is None:
+        return "transferable"
+
+    prob_raw = f"{prob.title} {prob.description}".lower()
+    prob_terms = {
+        tok
+        for tok in re.findall(r"[a-z0-9_\-]{3,}", prob_raw)
+        if tok not in {
+            "the", "and", "for", "with", "from", "that", "this", "into", "under", "when",
+            "over", "during", "their", "have", "been", "more", "most", "about", "which",
+            "will", "would", "could", "should", "than", "then", "them", "they", "your",
+            "what", "where", "why", "how", "are", "were", "was", "is", "an", "a", "to",
+        }
+    }
+
+    SPECIFIC_TERMS = {
+        "queue", "queued", "queuing", "mutation", "mutations", "merge", "merging",
+        "conflict", "conflicts", "reconcile", "reconciliation", "reconciling",
+        "retry", "retries", "retrying", "sync", "synchronization", "synchronize",
+        "synchronizing", "crdt", "crdts", "lock", "locking", "contention",
+        "deadlock", "starvation", "idempotent", "webhook", "webhooks", "proration", "ledger",
+        "checkpoint", "checkpointing", "batching", "kv-cache", "lora", "drift", "calibration",
+        "inference", "quantization", "arbitration", "ringbuffer", "dma", "flash", "wear",
+        "rbac", "audit", "latency", "ood", "auroc", "onnx", "resnet", "throughput", "benchmark"
+    }
+    GENERIC_TERMS = {
+        "offline", "fallback", "client", "clients", "local", "storage",
+        "network", "api", "health", "cache", "model", "models", "detection",
+        "classification", "confidence", "prediction", "scaling", "review"
+    }
+
+    specific_prob_terms = prob_terms & SPECIFIC_TERMS
+    generic_prob_terms = (prob_terms & GENERIC_TERMS) | (prob_terms - specific_prob_terms)
+
+    evidence_texts = [ref.detail.lower() for ref in evidence_refs]
+    for c in indexes.code_refs_by_project.get(proj_key, []):
+        evidence_texts.append(c.detail.lower())
+    for txt in indexes.claim_texts_by_project.get(proj_key, []):
+        evidence_texts.append(txt)
+
+    combined_text = " ".join(evidence_texts)
+    specific_hits = {t for t in specific_prob_terms if t in combined_text}
+    generic_hits = {t for t in generic_prob_terms if t in combined_text}
+
+    if len(specific_hits) >= 2:
+        return "direct"
+    elif len(specific_hits) >= 1 or len(generic_hits) >= 1:
+        return "adjacent"
+    else:
+        return "transferable"
 
 
 def _validate_matches(
@@ -469,13 +638,16 @@ def _validate_matches(
             continue
 
         overlap, overlap_sources = _project_tech_overlap(canon_proj, startup, indexes)
+        derived_relation = _derive_match_relation(
+            canon_proj, prob_id, startup, validated_refs, indexes
+        )
         candidate = FitMatch(
             project_name=canon_proj,
             matched_repo=indexes.project_repo.get(proj_key),
             startup_problem_id=prob_id,
             tech_overlap=overlap,
             tech_overlap_sources=overlap_sources,
-            relation=item.relation,
+            relation=derived_relation,
             evidence_refs=validated_refs,
             explanation=explanation,
         )
@@ -599,18 +771,27 @@ def _compute_scores(
     return domain_fit, skill_fit, overall
 
 
-def score_fit(report: EvidenceReport, startup: StartupProfile) -> FitResult:
+def score_fit(
+    report: EvidenceReport,
+    startup: StartupProfile,
+    interest_domains: list[str] | None = None,
+    project_domains: dict[str, list[str]] | None = None,
+) -> FitResult:
     verified_claims = _collect_verified_claims(report)
-    indexes = _build_report_indexes(report)
+    proj_domain_weights = compute_project_domain_weights(report, interest_domains, project_domains)
+    indexes = _build_report_indexes(report, project_domain_weights=proj_domain_weights)
     global_strengths, global_sources = _global_tech_overlap(startup, indexes)
     all_gaps = [f"{p.id}: {p.title}" for p in startup.hard_problems]
 
     if not verified_claims:
-        return FitResult(
+        empty_fit = FitResult(
             startup_slug=startup.slug,
             domain_fit=0.0,
             skill_fit=0.0,
             overall=0.0,
+            project_domain_weights={
+                v["project_name"]: v for v in proj_domain_weights.values()
+            },
             weak_match=True,
             matches=[],
             tech_overlap_sources={},
@@ -619,6 +800,7 @@ def score_fit(report: EvidenceReport, startup: StartupProfile) -> FitResult:
             model=settings.gemini_model,
             prompt_version=PROMPT_VERSION,
         )
+        return apply_startup_interest_ranking(empty_fit, startup, interest_domains)
 
     prompt = _build_prompt(verified_claims, startup)
     llm_calls = 0
@@ -669,22 +851,39 @@ def score_fit(report: EvidenceReport, startup: StartupProfile) -> FitResult:
             if not matches and first_raw:
                 matches = _parse_lenient(first_raw, indexes, startup)
 
-    domain_fit, skill_fit, overall = _compute_scores(matches, startup, indexes, global_strengths)
-    matched_problem_ids = {m.startup_problem_id for m in matches if m.startup_problem_id}
+    annotated_matches: list[FitMatch] = []
+    for m in matches:
+        dinfo = proj_domain_weights.get(m.project_name.strip().lower())
+        annotated_matches.append(
+            m.model_copy(
+                update={
+                    "project_domains": list(dinfo["domains"]) if dinfo else [],
+                    "project_domain_relation": dinfo["relation"] if dinfo else None,
+                    "project_domain_weight": dinfo["weight"] if dinfo else None,
+                }
+            )
+        )
+
+    domain_fit, skill_fit, overall = _compute_scores(annotated_matches, startup, indexes, global_strengths)
+    matched_problem_ids = {m.startup_problem_id for m in annotated_matches if m.startup_problem_id}
     gaps = [f"{p.id}: {p.title}" for p in startup.hard_problems if p.id not in matched_problem_ids]
     valid_problem_ids = {p.id for p in startup.hard_problems}
-    weak_match = is_weak_match(matches, valid_problem_ids=valid_problem_ids)
+    weak_match = is_weak_match(annotated_matches, valid_problem_ids=valid_problem_ids)
 
-    return FitResult(
+    raw_fit = FitResult(
         startup_slug=startup.slug,
         domain_fit=domain_fit,
         skill_fit=skill_fit,
         overall=overall,
+        project_domain_weights={
+            v["project_name"]: v for v in proj_domain_weights.values()
+        },
         weak_match=weak_match,
-        matches=matches,
+        matches=annotated_matches,
         tech_overlap_sources=global_sources,
         gaps=gaps,
         llm_calls=llm_calls,
         model=settings.gemini_model,
         prompt_version=PROMPT_VERSION,
     )
+    return apply_startup_interest_ranking(raw_fit, startup, interest_domains)

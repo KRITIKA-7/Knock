@@ -1,0 +1,47 @@
+{
+  "slug": "devtron",
+  "name": "Devtron",
+  "one_liner": "Open-source Kubernetes application management, GitOps CI/CD platform, and Devtron 2.0 Agentic SRE.",
+  "domain": "cloud-devops",
+  "tech_stack": [
+    "Go",
+    "Kubernetes",
+    "Docker",
+    "Helm",
+    "TypeScript",
+    "PostgreSQL"
+  ],
+  "hard_problems": [
+    {
+      "id": "dv-multi-cluster-gitops-drift",
+      "title": "Real-time Helm and ArgoCD drift detection across heterogeneous Kubernetes fleets",
+      "description": "Aggregating resource watch events across hundreds of clusters without exhausting kube-apiserver memory or controller informers."
+    },
+    {
+      "id": "dv-agentic-sre-triage",
+      "title": "Grounded Agentic SRE incident correlation across ephemeral Kubernetes pods",
+      "description": "Linking CrashLoopBackOff spikes, image CVE scans, and recent Helm overrides into reproducible root-cause remediation plans."
+    },
+    {
+      "id": "dv-rbac-ephemeral-previews",
+      "title": "Fine-grained RBAC and cost-bounded ephemeral preview environments on shared clusters",
+      "description": "Enforcing admission policies and network isolation while giving developers self-service microservice deployments."
+    }
+  ],
+  "founder": {
+    "name": "Prashant Ghildiyal",
+    "role": "Co-Founder & CEO",
+    "email": null,
+    "x_handle": null,
+    "linkedin": null
+  },
+  "founders": "Prashant Ghildiyal, Nishant Kumar, Rajesh Razdan",
+  "started_in": "2019",
+  "headquarters": "Gurugram, India",
+  "funding_stage": "Series A",
+  "investment": "~$12M-$12.3M total (incl. $12M Series A)",
+  "lead_investors": "Insight Partners, Leo Capital",
+  "growth": "~74-85 employees; launched Devtron 2.0 (late 2025) with Agentic SRE on Kubernetes",
+  "website": "https://devtron.ai",
+  "current_project": "Devtron 2.0 open-source Kubernetes DevOps platform & Agentic SRE root-cause automation"
+}

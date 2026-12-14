@@ -1,0 +1,47 @@
+{
+  "slug": "signoz",
+  "name": "SigNoz",
+  "one_liner": "OpenTelemetry-native observability platform combining distributed traces, metrics, and logs on ClickHouse.",
+  "domain": "distributed-backend",
+  "tech_stack": [
+    "Go",
+    "TypeScript",
+    "ClickHouse",
+    "OpenTelemetry",
+    "React",
+    "Kubernetes"
+  ],
+  "hard_problems": [
+    {
+      "id": "sn-high-cardinality-tags",
+      "title": "Avoiding ClickHouse merge stalls under high-cardinality OpenTelemetry attributes",
+      "description": "Designing dynamic JSON/columnar indexing schemas so arbitrary span tags remain queryable at sub-second p95 without explosion in storage parts."
+    },
+    {
+      "id": "sn-tail-sampling-memory",
+      "title": "Bounded-memory distributed tail-based trace sampling under incident traffic spikes",
+      "description": "Routing trace IDs consistently across stateful OTel collector rings while preserving error traces cleanly under heavy ingest load."
+    },
+    {
+      "id": "sn-unified-query-planner",
+      "title": "Unified PromQL and ClickHouse SQL query planning across traces, metrics, and logs",
+      "description": "Correlating metric alerts directly to exemplar trace spans and structured logs without scanning cold object-storage partitions."
+    }
+  ],
+  "founder": {
+    "name": "Pranay Prateek",
+    "role": "Co-Founder & CEO",
+    "email": "hiring@signoz.io",
+    "x_handle": null,
+    "linkedin": null
+  },
+  "founders": "Pranay Prateek, Ankit Nayan",
+  "started_in": "2020",
+  "headquarters": "San Francisco, USA & Bengaluru, India",
+  "funding_stage": "Seed",
+  "investment": "~$6.5M Seed (YC W21)",
+  "lead_investors": "SignalFire, Y Combinator, Uncorrelated Ventures",
+  "growth": "~69-73 employees in mid-2026 (~53% YoY growth)",
+  "website": "https://signoz.io",
+  "current_project": "Open-source OpenTelemetry APM, distributed tracing & ClickHouse-backed log management engine"
+}

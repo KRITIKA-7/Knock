@@ -1,0 +1,47 @@
+{
+  "slug": "rerun",
+  "name": "Rerun",
+  "one_liner": "Open-source Rust/C++/Python/Wasm multimodal physical AI data layer and immediate-mode 3D visualizer.",
+  "domain": "local-first-dev-infra",
+  "tech_stack": [
+    "Rust",
+    "C++",
+    "Python",
+    "WebAssembly",
+    "Apache Arrow",
+    "WebGPU"
+  ],
+  "hard_problems": [
+    {
+      "id": "rr-arrow-temporal-chunking",
+      "title": "Out-of-order multimodal Apache Arrow indexing for scrubbed robotics time-travel",
+      "description": "Coalescing high-rate IMU, camera, and transform chunks into lock-free temporal indices without stalling real-time dataset queries."
+    },
+    {
+      "id": "rr-zero-copy-gpu-visualizer",
+      "title": "Rendering millions of 3D points and tensors across native & WebGPU",
+      "description": "Maintaining interactive 60 FPS GPU instancing inside immediate-mode Rust UI across memory-constrained Wasm browser tabs."
+    },
+    {
+      "id": "rr-entity-component-queries",
+      "title": "Lossless compression and range-query execution over sparse robot fleet logs",
+      "description": "Reconciling mismatched sensor clocks across distributed physical AI training episodes without inflating storage footprint."
+    }
+  ],
+  "founder": {
+    "name": "Moritz Schiebold",
+    "role": "Co-Founder & CEO",
+    "email": "inbound@rerun.io",
+    "x_handle": null,
+    "linkedin": null
+  },
+  "founders": "Moritz Schiebold, Nikolaus West, Emil Ernerfeldt",
+  "started_in": "2022",
+  "headquarters": "Stockholm, Sweden",
+  "funding_stage": "Seed",
+  "investment": "~$20.4M total (incl. $17M Seed, Mar 2025)",
+  "lead_investors": "Point Nine Capital, Costanoa Ventures, Seedcamp",
+  "growth": "~60-80 employees; fast-growing open-source multimodal logging & spatial AI visualizer",
+  "website": "https://rerun.io",
+  "current_project": "Rust/C++/Python/Wasm physical AI data store, Apache Arrow time-series engine & 3D WebGPU viewer"
+}

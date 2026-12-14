@@ -1,0 +1,47 @@
+{
+  "slug": "cynlr",
+  "name": "CynLr",
+  "one_liner": "Visual object intelligence and universal robotic manipulation stack (CyRo & CLX1).",
+  "domain": "applied-ml-vision",
+  "tech_stack": [
+    "Python",
+    "C++",
+    "PyTorch",
+    "ROS 2",
+    "CUDA",
+    "OpenCV"
+  ],
+  "hard_problems": [
+    {
+      "id": "cynlr-unseen-specular-pose",
+      "title": "6-DoF pose estimation and grasp synthesis for unseen specular parts",
+      "description": "Estimating reliable surface normals and collision-free dual-arm grasps on reflective metallic components without prior CAD templates or offline retraining."
+    },
+    {
+      "id": "cynlr-visuomotor-control-loop",
+      "title": "Deterministic real-time visual servoing across dual robotic arms",
+      "description": "Synchronizing multi-camera depth perception with compliant force-torque control loops under dynamic conveyor motion and partial occlusions."
+    },
+    {
+      "id": "cynlr-sim2real-kinematics",
+      "title": "Zero-shot sim-to-real transfer for unstructured bin-picking tasks",
+      "description": "Bridging photometrically randomized synthetic scenes to industrial assembly cells while maintaining sub-millimeter placement tolerances."
+    }
+  ],
+  "founder": {
+    "name": "Nikhil Ramaswamy",
+    "role": "Co-Founder & CEO",
+    "email": "talent@cynlr.com",
+    "x_handle": null,
+    "linkedin": null
+  },
+  "founders": "Nikhil Ramaswamy (CEO), Gokul N.A.",
+  "started_in": "2019",
+  "headquarters": "Bengaluru, India",
+  "funding_stage": "Series A",
+  "investment": "~$15.2M-$15.3M total (incl. $10M Series A, Nov 2024)",
+  "lead_investors": "Pavestone, Athera Venture Partners, Speciale Invest, InfoEdge Redstart",
+  "growth": "~50-60 employees; R&D in Switzerland & US operations; deployed with automotive and semiconductor partners",
+  "website": "https://www.cynlr.com",
+  "current_project": "CyRo dual-arm universal robot & CLX1 visual object intelligence stack for factory automation"
+}

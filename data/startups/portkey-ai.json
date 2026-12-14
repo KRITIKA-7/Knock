@@ -1,0 +1,47 @@
+{
+  "slug": "portkey-ai",
+  "name": "Portkey AI",
+  "one_liner": "High-throughput AI Gateway for LLM routing, semantic caching, guardrails, and prompt observability.",
+  "domain": "ml-infrastructure",
+  "tech_stack": [
+    "TypeScript",
+    "Node.js",
+    "Cloudflare Workers",
+    "Python",
+    "Redis",
+    "ClickHouse"
+  ],
+  "hard_problems": [
+    {
+      "id": "pk-edge-proxy-overhead",
+      "title": "Streaming SSE guardrail validation within single-digit millisecond gateway overhead",
+      "description": "Running real-time token-stream PII checks, fallback routing, and schema validation at edge POPs without stalling first-token latency."
+    },
+    {
+      "id": "pk-semantic-cache-invalidation",
+      "title": "Precision semantic cache keying across multi-turn agent tool contexts",
+      "description": "Preventing stale or cross-tenant vector cache hits when system prompts and dynamic tool schemas evolve concurrently."
+    },
+    {
+      "id": "pk-high-volume-trace-ingestion",
+      "title": "Lossless ClickHouse trace ingestion under bursty agent fan-out load",
+      "description": "Decoupling asynchronous LLM payload logging and evaluation feedback pipelines from hot gateway request paths."
+    }
+  ],
+  "founder": {
+    "name": "Rohit Agarwal",
+    "role": "Co-Founder & CEO",
+    "email": null,
+    "x_handle": null,
+    "linkedin": null
+  },
+  "founders": "Rohit Agarwal (CEO), Ayush Garg",
+  "started_in": "2023",
+  "headquarters": "San Francisco, USA & Bengaluru, India",
+  "funding_stage": "Acquired",
+  "investment": "~$18.1M raised ($3M Seed + ~$15M Series A); acquired by Palo Alto Networks (May 29, 2026)",
+  "lead_investors": "Elevation Capital, Lightspeed Venture Partners",
+  "growth": "Acquired by Palo Alto Networks in May 2026 and integrated into Prisma AIRS AI security",
+  "website": "https://portkey.ai",
+  "current_project": "Open-source AI Gateway, runtime guardrails & agent observability integrated into Palo Alto Networks Prisma AIRS"
+}

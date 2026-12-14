@@ -195,7 +195,8 @@ def _resolve_ref_snippet(ref: EvidenceRef, repo: RepoEvidence | None, fetched_ca
         return f"homepage={repo.homepage}"
     if ref.kind == "commit_stat":
         return (
-            f"user={repo.user_commit_count}, unlinked={repo.unlinked_commit_count}, "
+            f"user={repo.user_commit_count}, github-verified={repo.confirmed_email_commit_count}, "
+            f"unlinked={repo.unlinked_commit_count}, "
             f"other={repo.other_author_count}, active_days={repo.active_days}, "
             f"first={repo.first_commit_at}, last={repo.last_commit_at}"
         )
@@ -344,13 +345,39 @@ def _print_table(report: EvidenceReport, from_cache: bool) -> None:
     print()
 
 
+def _load_verified_emails_from_db(username: str | None) -> list[str]:
+    if not username:
+        return []
+    try:
+        from backend.app.database import SessionLocal
+        from backend.app.models import Candidate
+
+        db = SessionLocal()
+        try:
+            cand = (
+                db.query(Candidate)
+                .filter(Candidate.github_username == username)
+                .first()
+            )
+            if cand and isinstance(cand.verified_emails, list):
+                return [
+                    e.strip().lower()
+                    for e in cand.verified_emails
+                    if isinstance(e, str) and e.strip()
+                ]
+        finally:
+            db.close()
+    except Exception:
+        return []
+    return []
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("pdf_path", nargs="?", default=None)
     parser.add_argument("username", nargs="?", default=None)
     parser.add_argument("--resume-json", default=None)
     parser.add_argument("--github-json", default=None)
-    parser.add_argument("--confirm-email", action="append", default=[])
     parser.add_argument("--inject-claim", action="append", default=[])
     parser.add_argument("--explain", default=None)
     parser.add_argument("--audit-strong", action="store_true")
@@ -364,11 +391,12 @@ def main():
     skip_llm_artifact_cache = args.no_cache or args.no_llm_cache
     resume = _load_or_parse_resume(args.pdf_path, args.resume_json, skip_llm_artifact_cache)
     resume = _inject_claims(resume, args.inject_claim)
+    verified_emails = _load_verified_emails_from_db(args.username)
     github = _load_or_analyze_github(
         args.username,
         args.github_json,
         resume,
-        args.confirm_email,
+        verified_emails,
         args.no_cache,
     )
 

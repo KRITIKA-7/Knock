@@ -2,7 +2,7 @@
   "slug": "verifield",
   "name": "VeriField",
   "one_liner": "On-device vision diagnostics for low-connectivity agricultural clinics.",
-  "domain": "Edge Computer Vision & Applied ML",
+  "domain": "applied-ml-vision",
   "tech_stack": [
     "PyTorch",
     "ONNX Runtime",
@@ -33,5 +33,12 @@
     "email": "priya.verifield@example.com",
     "x_handle": "@priya_fakename",
     "linkedin": "https://linkedin.com/in/priya-fakename-fake"
-  }
+  },
+  "started_in": "2023",
+  "headquarters": "Bengaluru, India",
+  "funding_stage": "Seed",
+  "investment": "$2.8M Seed",
+  "lead_investors": "Nexus Venture Partners, Rainmatter",
+  "growth": "12-20 employees · Sub-10ms edge vision inspection",
+  "website": "https://verifield.example.com"
 }

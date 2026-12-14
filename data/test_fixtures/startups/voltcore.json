@@ -2,7 +2,7 @@
   "slug": "voltcore",
   "name": "VoltCore",
   "one_liner": "Deterministic battery management firmware for high-voltage industrial EV packs.",
-  "domain": "Embedded BMS & Real-Time Firmware",
+  "domain": "embedded-firmware",
   "tech_stack": [
     "C",
     "C++",
@@ -34,5 +34,12 @@
     "email": "morgan.voltcore@example.com",
     "x_handle": "@morgan_voltcore_fake",
     "linkedin": "https://linkedin.com/in/morgan-voltcore-fake"
-  }
+  },
+  "started_in": "2019",
+  "headquarters": "Pune, India",
+  "funding_stage": "Series A",
+  "investment": "$9.5M Series A",
+  "lead_investors": "Blume Ventures, Kalaari Capital",
+  "growth": "45-80 employees · Automotive BMS firmware across 180k EVs",
+  "website": "https://voltcore.example.com"
 }

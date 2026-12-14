@@ -1,0 +1,47 @@
+{
+  "slug": "hasura",
+  "name": "Hasura",
+  "one_liner": "Semantic Data Delivery Network (DDN) and PromptQL engine for federated APIs and deterministic AI data agents.",
+  "domain": "distributed-backend",
+  "tech_stack": [
+    "Rust",
+    "Haskell",
+    "TypeScript",
+    "GraphQL",
+    "PostgreSQL",
+    "Docker"
+  ],
+  "hard_problems": [
+    {
+      "id": "hs-federated-query-pushdown",
+      "title": "Cross-source GraphQL and PromptQL execution planning without N+1 fan-out",
+      "description": "Compiling authorization predicates and multi-database joins into optimal Native Data Connector pushdowns."
+    },
+    {
+      "id": "hs-deterministic-agent-plans",
+      "title": "Grounding natural-language PromptQL agents into auditable deterministic query plans",
+      "description": "Preventing hallucinated joins and unauthorized row leakage when AI data agents synthesize multi-step enterprise analytics queries."
+    },
+    {
+      "id": "hs-metadata-hot-reload",
+      "title": "Sub-second metadata compilation and hot-reloading across federated enterprise subgraphs",
+      "description": "Maintaining lock-free runtime request serving in Rust while teams continuously ship new semantic models and RBAC policies."
+    }
+  ],
+  "founder": {
+    "name": "Tanmai Gopal",
+    "role": "Co-Founder & CEO",
+    "email": "support@hasura.io",
+    "x_handle": null,
+    "linkedin": null
+  },
+  "founders": "Tanmai Gopal (CEO), Rajoshi Ghosh (COO)",
+  "started_in": "2017",
+  "headquarters": "San Francisco, USA & Bengaluru, India",
+  "funding_stage": "Series C",
+  "investment": "~$136.5M-$139M total (incl. $100M Series C at $1B valuation)",
+  "lead_investors": "Greenoaks, Nexus Venture Partners, Lightspeed Venture Partners, Vertex Ventures",
+  "growth": "~150-180 employees; scaling Hasura DDN (2024) and PromptQL enterprise AI data agents (2025-2026)",
+  "website": "https://hasura.io",
+  "current_project": "Hasura Data Delivery Network (DDN) & PromptQL deterministic AI data-agent platform"
+}

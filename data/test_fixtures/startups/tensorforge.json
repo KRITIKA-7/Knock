@@ -2,7 +2,7 @@
   "slug": "tensorforge",
   "name": "TensorForge",
   "one_liner": "Multi-tenant GPU cluster scheduling and prefix-cached LLM serving platform.",
-  "domain": "Distributed ML Training & Serving Infrastructure",
+  "domain": "ml-infrastructure",
   "tech_stack": [
     "Python",
     "CUDA",
@@ -34,5 +34,12 @@
     "email": "devon.tensorforge@example.com",
     "x_handle": "@devon_tensorforge_fake",
     "linkedin": "https://linkedin.com/in/devon-tensorforge-fake"
-  }
+  },
+  "started_in": "2022",
+  "headquarters": "Mountain View, CA",
+  "funding_stage": "Series A",
+  "investment": "$14M Series A",
+  "lead_investors": "a16z Speedrun, Felicis",
+  "growth": "30-55 engineers · Multi-node GPU inference orchestration",
+  "website": "https://tensorforge.example.com"
 }

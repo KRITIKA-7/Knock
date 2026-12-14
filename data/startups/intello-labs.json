@@ -1,0 +1,46 @@
+{
+  "slug": "intello-labs",
+  "name": "Intello Labs",
+  "one_liner": "Automated computer vision quality grading and defect assessment for fresh produce.",
+  "domain": "applied-ml-vision",
+  "tech_stack": [
+    "Python",
+    "TensorFlow",
+    "Triton",
+    "OpenCV",
+    "Docker"
+  ],
+  "hard_problems": [
+    {
+      "id": "il-grading-illumination",
+      "title": "3D visual grading under non-uniform warehouse illumination",
+      "description": "Specular reflections and varying ambient light conditions in packhouse intake conveyors cause high variance in surface color and blemish grading classifications."
+    },
+    {
+      "id": "il-sub-millimeter-defect",
+      "title": "High-throughput conveyor belt defect classification at 120 FPS",
+      "description": "Classifying micro-abrasions and surface puncture defects on rapidly moving sorting lines requires sub-8ms inference pipelines with zero frame drop."
+    },
+    {
+      "id": "il-weight-estimation-rgb",
+      "title": "Volumetric and weight proxy estimation from single monocular RGB feeds",
+      "description": "Predicting commodity mass from 2D camera images fails under variable object orientation and partial occlusions on sorting conveyors."
+    }
+  ],
+  "founder": {
+    "name": "Milan Sharma",
+    "role": "Co-Founder & CEO",
+    "email": "contact@intellolabs.com",
+    "x_handle": null,
+    "linkedin": null
+  },
+  "founders": "Milan Sharma (CEO), Nishant Mishra (CTO), Himani Shah Modi, Devendra Chandani, Ashutosh Kumar",
+  "started_in": "2016",
+  "headquarters": "Gurugram, India",
+  "funding_stage": "Series B",
+  "investment": "~$18M-$21M raised (Series A/B extensions)",
+  "lead_investors": "Trifecta Capital, Omnivore, Nexus Venture Partners, Saama Capital, Avaana Capital",
+  "growth": "~55-150 employees; 1B+ produce quality images; LATAM, US & APAC expansion",
+  "website": "https://www.intellolabs.com",
+  "current_project": "AI computer-vision fresh produce grading & digital packhouse inspection across global supply chains"
+}

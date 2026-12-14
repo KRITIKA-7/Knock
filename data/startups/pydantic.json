@@ -1,0 +1,47 @@
+{
+  "slug": "pydantic",
+  "name": "Pydantic",
+  "one_liner": "Data validation in Python/Rust (pydantic-core), OpenTelemetry observability (Pydantic Logfire), and Pydantic AI.",
+  "domain": "local-first-dev-infra",
+  "tech_stack": [
+    "Python",
+    "Rust",
+    "PyO3",
+    "OpenTelemetry",
+    "FastAPI",
+    "PostgreSQL"
+  ],
+  "hard_problems": [
+    {
+      "id": "py-rust-ffi-schema-compilation",
+      "title": "Zero-overhead recursive validation across PyO3 Rust-Python boundaries",
+      "description": "Compiling complex discriminated unions and custom Python validators into fast pydantic-core bytecode without GIL contention."
+    },
+    {
+      "id": "py-agent-structured-streaming",
+      "title": "Partial JSON validation and structured tool retry state machines in Pydantic AI",
+      "description": "Guaranteeing type-safe agent outputs during incremental streaming while injecting clean validation error feedback back into LLM turns."
+    },
+    {
+      "id": "py-logfire-otel-ingestion",
+      "title": "High-throughput SQL queryable OpenTelemetry span ingestion in Logfire",
+      "description": "Compressing deeply nested Python trace attributes and SQL/LLM payloads for sub-second browser flamegraph inspection."
+    }
+  ],
+  "founder": {
+    "name": "Samuel Colvin",
+    "role": "Co-Founder & CEO",
+    "email": "hello@pydantic.dev",
+    "x_handle": null,
+    "linkedin": null
+  },
+  "founders": "Samuel Colvin, Adrian Garcia Badaracco",
+  "started_in": "2022",
+  "headquarters": "London, UK",
+  "funding_stage": "Series A",
+  "investment": "~$17.2M total (incl. $12.5M Series A, Oct 2024)",
+  "lead_investors": "Sequoia Capital, Partech",
+  "growth": "~40-45 employees; foundational Python/Rust library powering Pydantic Logfire & Pydantic AI",
+  "website": "https://pydantic.dev",
+  "current_project": "Pydantic Logfire OpenTelemetry observability & Pydantic AI typed agent framework on pydantic-core (Rust)"
+}

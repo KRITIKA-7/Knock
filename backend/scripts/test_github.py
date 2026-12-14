@@ -31,6 +31,31 @@ def _cache_path(username: str, links: list[str], confirmed_emails: list[str]) ->
     return CACHE_DIR / f"github_{username.lower()}_{key_hash}.json"
 
 
+def _load_verified_emails_from_db(username: str) -> list[str]:
+    try:
+        from backend.app.database import SessionLocal
+        from backend.app.models import Candidate
+
+        db = SessionLocal()
+        try:
+            cand = (
+                db.query(Candidate)
+                .filter(Candidate.github_username == username)
+                .first()
+            )
+            if cand and isinstance(cand.verified_emails, list):
+                return [
+                    e.strip().lower()
+                    for e in cand.verified_emails
+                    if isinstance(e, str) and e.strip()
+                ]
+        finally:
+            db.close()
+    except Exception:
+        return []
+    return []
+
+
 def _print_table(profile: GitHubProfile) -> None:
     headers = ("Repo", "User", "Unlinked", "Other", "Active Days", "Filtered Share", "Raw Share")
     rows = []
@@ -39,7 +64,7 @@ def _print_table(profile: GitHubProfile) -> None:
         raw = f"{r.raw_largest_commit_share:.4f}" if r.raw_largest_commit_share is not None else "-"
         user_str = str(r.user_commit_count)
         if r.confirmed_email_commit_count:
-            user_str = f"{r.user_commit_count} ({r.confirmed_email_commit_count} email)"
+            user_str = f"{r.user_commit_count} ({r.confirmed_email_commit_count} github-verified)"
         rows.append((
             r.name,
             user_str,
@@ -63,12 +88,12 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("username")
     parser.add_argument("--resume-json", default=None)
-    parser.add_argument("--confirm-email", action="append", default=[])
     parser.add_argument("--no-cache", action="store_true")
     args = parser.parse_args()
 
+    verified_emails = _load_verified_emails_from_db(args.username)
     links = _collect_resume_links(Path(args.resume_json).expanduser().resolve()) if args.resume_json else []
-    cache_file = _cache_path(args.username, links, args.confirm_email)
+    cache_file = _cache_path(args.username, links, verified_emails)
 
     profile: GitHubProfile | None = None
     if not args.no_cache and cache_file.exists():
@@ -78,11 +103,13 @@ def main():
             profile = None
 
     if profile is None:
-        profile = analyze_github(args.username, links, confirmed_emails=args.confirm_email)
+        profile = analyze_github(args.username, links, confirmed_emails=verified_emails)
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         cache_file.write_text(profile.model_dump_json(indent=2), encoding="utf-8")
 
     print(profile.model_dump_json(indent=2))
+    if verified_emails:
+        print(f"\nEmail attribution: github-verified ({len(verified_emails)} verified account email(s))")
     _print_table(profile)
 
 

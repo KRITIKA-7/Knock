@@ -1,0 +1,47 @@
+{
+  "slug": "payglocal",
+  "name": "PayGlocal",
+  "one_liner": "RBI-authorized cross-border payment orchestration, global multi-currency collections, and Agentic Commerce rails.",
+  "domain": "fintech-saas",
+  "tech_stack": [
+    "Java",
+    "Go",
+    "Python",
+    "PostgreSQL",
+    "Kafka",
+    "Kubernetes"
+  ],
+  "hard_problems": [
+    {
+      "id": "pg-crossborder-routing-retry",
+      "title": "Idempotent multi-acquirer payment routing across heterogeneous FX settlement rails",
+      "description": "Maximizing global card and local-payment-method authorization rates with strict distributed saga reconciliation across timezones."
+    },
+    {
+      "id": "pg-real-time-fema-compliance",
+      "title": "Sub-50ms deterministic sanctions and RBI cross-border compliance checks",
+      "description": "Auditing merchant KYC rules, invoice limits, and automated ledger settlement holds before funds release."
+    },
+    {
+      "id": "pg-agentic-checkout-mandates",
+      "title": "Cryptographic spend mandates and attribution for Agentic Commerce transactions",
+      "description": "Authenticating delegated AI-agent checkout flows with deterministic human policy constraints and chargeback audit trails."
+    }
+  ],
+  "founder": {
+    "name": "Prachi Dharani",
+    "role": "Co-Founder & CEO",
+    "email": "prachi@payglocal.in",
+    "x_handle": null,
+    "linkedin": null
+  },
+  "founders": "Prachi Dharani, Rohit Sukhija, Yogesh Lokhande",
+  "started_in": "2021",
+  "headquarters": "Bengaluru, India",
+  "funding_stage": "Series B",
+  "investment": "~$17M total (Series B)",
+  "lead_investors": "Peak XV Partners, Tiger Global, Beenext",
+  "growth": "~170-190+ employees; RBI-authorized cross-border payments serving 12,000+ businesses across 180+ countries",
+  "website": "https://payglocal.in",
+  "current_project": "Cross-border merchant payment orchestration, global virtual accounts & Agentic Commerce rails"
+}

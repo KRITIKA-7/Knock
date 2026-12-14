@@ -23,24 +23,54 @@ pip install -r backend/requirements.txt
 cp .env.example .env
 ```
 
-Set your `GEMINI_API_KEY` and `GEMINI_MODEL` in `.env`.
+Set `GEMINI_API_KEY`, `GEMINI_MODEL`, `VERIFIER_MODEL`, `SCORER_MODEL`, and `GITHUB_TOKEN` in `.env`.
 
-### 4. Run the development server
-
-From the project root:
+Generate a cookie signing secret in your terminal (never paste secrets into chat or commit `.env`):
 
 ```bash
-uvicorn backend.app.main:app --reload
+python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-Or from the `backend/` directory:
+Set `SESSION_SECRET` to that value and `BASE_URL=http://localhost:8000` in `.env`.
+
+### 4. GitHub OAuth app setup (required for production login)
+
+1. Open GitHub → **Settings** → **Developer settings** → **OAuth Apps** → **New OAuth App**.
+2. Set **Homepage URL** to `http://localhost:8000`.
+3. Set **Authorization callback URL** to `http://localhost:8000/auth/github/callback`.
+4. Copy the generated Client ID and Client Secret into `.env` as `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
+
+### 5. Run the development server
+
+Start the backend API server from the project root:
 
 ```bash
-cd backend
-uvicorn app.main:app --reload
+ENV=development uvicorn backend.app.main:app --reload --port 8000
 ```
 
-### 5. Check health endpoint
+To develop the UI without burning Gemini or GitHub quota (when `ENV=development` only):
+
+```bash
+ENV=development OFFLINE_STUBS=1 uvicorn backend.app.main:app --reload --port 8000
+```
+
+In a second terminal, install and run the Next.js frontend (which proxies `/api/*` and `/auth/*` to `http://localhost:8000` so cookies remain same-origin on `http://localhost:3000`):
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000/login](http://localhost:3000/login) in your browser. If testing live GitHub OAuth through the Next.js proxy, set `BASE_URL=http://localhost:3000` in `.env` and configure `http://localhost:3000/auth/github/callback` as an Authorization callback URL in your GitHub OAuth App.
+
+Or run the end-to-end offline API smoke suite:
+
+```bash
+python -u backend/scripts/smoke_api.py --offline
+```
+
+### 6. Check health endpoint
 
 Verify the server is running:
 

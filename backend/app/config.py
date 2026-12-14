@@ -112,19 +112,49 @@ SCALAR_KV_PATTERN = re.compile(
 )
 
 
+def get_model_strength(model_name: str) -> float:
+    m = (model_name or "").lower().strip()
+    tier = 100.0
+    if "pro" in m or "ultra" in m:
+        tier = 300.0
+    elif "flash" in m and "lite" not in m:
+        tier = 200.0
+    elif "lite" in m:
+        tier = 100.0
+
+    ver_match = re.search(r"(\d+(?:\.\d+)?)", m)
+    if ver_match:
+        try:
+            tier += float(ver_match.group(1)) * 10.0
+        except ValueError:
+            pass
+    return tier
+
+
 class Settings(BaseSettings):
     env: str = "development"
+    base_url: str = "http://localhost:8000"
+    frontend_url: str = "http://localhost:3000"
+    offline_stubs: bool = False
     gemini_api_key: str = ""
     gemini_model: str = ""
     verifier_model: str = ""
     scorer_model: str = ""
     github_token: str = ""
+    github_client_id: str = ""
+    github_client_secret: str = ""
+    session_secret: str = ""
+    notice_version: str = "2026-11-v1"
+    session_ttl_seconds: int = 7 * 24 * 3600
+    oauth_state_ttl_seconds: int = 10 * 60
     database_url: str = f"sqlite:///{BASE_DIR}/knock.db"
 
     min_strong_claims: int = 1
     min_moderate_claims: int = 2
     min_moderate_features: int = 3
     min_projects_with_evidence: int = 2
+    min_linked_commits_foreign_repo: int = 5
+    min_foreign_commit_share: float = 0.15
     min_test_score: float = 0.70
     min_test_score_with_dispute: float = 0.85
     followup_weight: float = 0.3
@@ -138,6 +168,18 @@ class Settings(BaseSettings):
     )
     max_unlocks_per_week: int = 3
     max_unlocks_per_startup_per_week: int = 5
+    max_disputes_per_candidate: int = 3
+    min_accepted_disputes: int = 2
+    dispute_min_score: float = 0.6
+    max_dispute_regenerations: int = 2
+    max_tag_corrections: int = 5
+    outreach_max_words: int = 99
+    proof_card_ttl_days: int = 14
+    proof_card_view_rate_limit: int = 30
+    proof_card_view_window_seconds: int = 60
+    max_session_attempts_per_startup: int = 2
+    session_attempt_window_days: int = 7
+    session_cooldown_hours: int = 24
     max_resume_pdf_bytes: int = 5 * 1024 * 1024
     min_verified_questions: int = 2
     max_questions: int = 3
@@ -153,7 +195,20 @@ class Settings(BaseSettings):
     fit_domain_weight: float = 0.55
     fit_skill_weight: float = 0.45
     fit_language_overlap_weight: float = 0.1
+    fit_project_in_domain_weight: float = 1.0
+    fit_project_adjacent_domain_weight: float = 0.6
+    fit_project_other_domain_weight: float = 0.3
+    startup_interest_boost: float = 0.15
+    fit_shortlist_limit: int = 12
+    fit_shortlist_min_outside_interests: int = 3
+    max_on_demand_fit_per_day: int = 15
+    shortlist_domain_match_weight: float = 1.0
+    shortlist_adjacent_domain_weight: float = 0.6
+    shortlist_other_domain_weight: float = 0.0
+    shortlist_dependency_weight: float = 0.5
+    shortlist_language_weight: float = 0.1
     weak_match_relations: tuple[str, ...] = ("direct", "adjacent")
+    research_user_agent: str = "KnockStartupResearch/1.0 (+https://github.com/KRITIKA-7/Knock/issues)"
 
     model_config = SettingsConfigDict(
         env_file=(BASE_DIR / ".env", ".env"),
@@ -171,7 +226,21 @@ class Settings(BaseSettings):
 
     @property
     def VERIFIER_MODEL(self) -> str:
-        return self.verifier_model or self.gemini_model
+        if not self.verifier_model:
+            raise ValueError(
+                "VERIFIER_MODEL is not configured. Verifier model must differ from GEMINI_MODEL; fallback to the same model is forbidden."
+            )
+        if self.verifier_model == self.gemini_model:
+            raise ValueError(
+                f"Verifier model ({self.verifier_model}) must differ from generator model ({self.gemini_model}). Fallback to the same model is forbidden."
+            )
+        v_strength = get_model_strength(self.verifier_model)
+        g_strength = get_model_strength(self.gemini_model)
+        if v_strength <= g_strength:
+            raise ValueError(
+                f"Verifier model ({self.verifier_model}, strength={v_strength}) must be a stronger model than generator ({self.gemini_model}, strength={g_strength}). Fallback to the same or weaker model is forbidden."
+            )
+        return self.verifier_model
 
     @property
     def SCORER_MODEL(self) -> str:
@@ -187,9 +256,19 @@ class Settings(BaseSettings):
         val = raw if raw is not None else self.env
         return val.strip().lower() == "production"
 
+    @property
+    def is_development(self) -> bool:
+        raw = os.environ.get("ENV")
+        val = raw if raw is not None else self.env
+        return val.strip().lower() == "development"
+
 
 def is_production_env() -> bool:
     return settings.is_production
+
+
+def is_development_env() -> bool:
+    return settings.is_development
 
 
 settings = Settings()
@@ -237,7 +316,22 @@ def is_one_line_constant_or_assignment(snippet: str) -> bool:
     return "=" in stripped_cmp
 
 
+SENSITIVE_CREDENTIAL_PATTERNS = [
+    re.compile(r"(?:^|/)\.env(?:\..*)?$", re.IGNORECASE),
+    re.compile(r"\.(?:pem|key|pkcs\d*|p12|pfx|crt|cert|keystore)$", re.IGNORECASE),
+    re.compile(r"(?:^|/)id_(?:rsa|dsa|ecdsa|ed25519)(?:\.pub)?$", re.IGNORECASE),
+    re.compile(r"(?:^|/)(?:credentials|secrets|token|service[-_]?account|auth[-_]?token)\.(?:json|ya?ml|xml|txt)$", re.IGNORECASE),
+]
+
+
+def is_sensitive_credential_path(path: str) -> bool:
+    clean = path.strip().replace("\\", "/")
+    return any(p.search(clean) for p in SENSITIVE_CREDENTIAL_PATTERNS)
+
+
 def is_disallowed_grounding_path(path: str, context: str = "") -> bool:
+    if is_sensitive_credential_path(path):
+        return True
     from backend.app.services.evidence_checker import (
         LOCKFILES,
         SKIP_FETCH_EXTS,
@@ -328,6 +422,10 @@ def is_weak_match(
             continue
         if valid_problem_ids is not None and prob_id not in valid_problem_ids:
             continue
-        if has_usable_grounding(m):
+        if (
+            has_usable_grounding(m)
+            or bool(getattr(m, "evidence_refs", None))
+            or bool(getattr(m, "matched_repo", None))
+        ):
             return False
     return True

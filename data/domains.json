@@ -1,0 +1,601 @@
+[
+  {
+    "slug": "distributed-backend",
+    "name": "Distributed Backend & APIs",
+    "description": "High-concurrency backend services, job queues, multi-tenant workflows, and distributed state coordination.",
+    "adjacent": [
+      "local-first-dev-infra",
+      "fintech-saas",
+      "cloud-devops"
+    ],
+    "indicators": {
+      "dependencies": [
+        "fastapi",
+        "django",
+        "flask",
+        "laravel",
+        "express",
+        "nestjs",
+        "gin",
+        "actix-web",
+        "celery",
+        "bull",
+        "bullmq",
+        "kombu",
+        "dramatiq",
+        "rabbitmq",
+        "pika",
+        "kafka",
+        "confluent-kafka",
+        "grpcio",
+        "sqlalchemy",
+        "redis"
+      ],
+      "languages": [
+        "Go",
+        "Elixir",
+        "Erlang",
+        "Java",
+        "PHP",
+        "Scala",
+        "Rust"
+      ],
+      "topics": [
+        "distributed-systems",
+        "microservices",
+        "backend",
+        "api",
+        "message-queue",
+        "task-queue",
+        "workflow-engine",
+        "grpc"
+      ],
+      "file_keywords": [
+        "worker",
+        "queue",
+        "broker",
+        "scheduler",
+        "grpc",
+        "proto",
+        "handler",
+        "router",
+        "middleware",
+        "server",
+        "retry"
+      ]
+    }
+  },
+  {
+    "slug": "local-first-dev-infra",
+    "name": "Local-First Sync & Developer Infrastructure",
+    "description": "Offline-first sync engines, embedded databases, SDKs, developer tooling, and protocol replication.",
+    "adjacent": [
+      "distributed-backend",
+      "web-apps-frontend",
+      "embedded-firmware"
+    ],
+    "indicators": {
+      "dependencies": [
+        "sqlite",
+        "sqlite3",
+        "aiosqlite",
+        "better-sqlite3",
+        "sql.js",
+        "yjs",
+        "automerge",
+        "rxdb",
+        "dexie",
+        "indexeddb",
+        "websockets",
+        "ws",
+        "socket.io",
+        "click",
+        "typer",
+        "commander"
+      ],
+      "languages": [
+        "Rust",
+        "Go",
+        "TypeScript",
+        "C",
+        "C++"
+      ],
+      "topics": [
+        "local-first",
+        "offline-first",
+        "sync-engine",
+        "crdt",
+        "sqlite",
+        "cli",
+        "sdk",
+        "developer-tools",
+        "devtools"
+      ],
+      "file_keywords": [
+        "sync",
+        "outbox",
+        "replication",
+        "crdt",
+        "merkle",
+        "sqlite",
+        "wal",
+        "cli",
+        "sdk",
+        "offline",
+        "local-first"
+      ]
+    }
+  },
+  {
+    "slug": "fintech-saas",
+    "name": "B2B SaaS, Billing & FinTech",
+    "description": "Recurring billing, double-entry ledgers, payment webhooks, usage metering, and multi-tenant SaaS backends.",
+    "adjacent": [
+      "distributed-backend",
+      "web-apps-frontend",
+      "security-identity"
+    ],
+    "indicators": {
+      "dependencies": [
+        "stripe",
+        "plaid",
+        "adyen",
+        "braintree",
+        "paypal",
+        "chargebee",
+        "prisma",
+        "drizzle-orm",
+        "typeorm",
+        "sequelize"
+      ],
+      "languages": [
+        "TypeScript",
+        "JavaScript",
+        "Ruby",
+        "Java",
+        "SQL"
+      ],
+      "topics": [
+        "fintech",
+        "billing",
+        "payments",
+        "stripe",
+        "saas",
+        "invoicing",
+        "ledger",
+        "accounting",
+        "subscriptions"
+      ],
+      "file_keywords": [
+        "billing",
+        "invoice",
+        "ledger",
+        "webhook",
+        "stripe",
+        "payment",
+        "subscription",
+        "proration",
+        "checkout",
+        "mrr"
+      ]
+    }
+  },
+  {
+    "slug": "ml-infrastructure",
+    "name": "ML Training & Inference Infrastructure",
+    "description": "GPU cluster scheduling, KV-cache memory management, distributed training, and low-latency model serving.",
+    "adjacent": [
+      "applied-ml-vision",
+      "cloud-devops",
+      "data-engineering"
+    ],
+    "indicators": {
+      "dependencies": [
+        "triton",
+        "vllm",
+        "tensorrt",
+        "deepspeed",
+        "ray",
+        "horovod",
+        "megatron",
+        "accelerate",
+        "kubernetes",
+        "grpcio",
+        "torch"
+      ],
+      "languages": [
+        "CUDA",
+        "C++",
+        "Rust"
+      ],
+      "topics": [
+        "mlops",
+        "llm-serving",
+        "kv-cache",
+        "gpu",
+        "cuda",
+        "distributed-training",
+        "triton",
+        "inference-server",
+        "ml-infrastructure"
+      ],
+      "file_keywords": [
+        "cuda",
+        "kernel",
+        "triton",
+        "kv_cache",
+        "scheduler",
+        "batching",
+        "checkpoint",
+        "cluster",
+        "gpu",
+        "serving",
+        "tensor"
+      ]
+    }
+  },
+  {
+    "slug": "applied-ml-vision",
+    "name": "Applied ML, Computer Vision & Edge AI",
+    "description": "On-device vision models, neural network inference optimization, model calibration, and applied AI pipelines.",
+    "adjacent": [
+      "ml-infrastructure",
+      "embedded-firmware",
+      "data-engineering"
+    ],
+    "indicators": {
+      "dependencies": [
+        "torch",
+        "torchvision",
+        "opencv",
+        "opencv-python",
+        "opencv-python-headless",
+        "onnxruntime",
+        "onnx",
+        "ultralytics",
+        "timm",
+        "albumentations",
+        "mediapipe",
+        "pillow",
+        "scikit-image",
+        "transformers",
+        "tflite-runtime"
+      ],
+      "languages": [
+        "CUDA"
+      ],
+      "topics": [
+        "computer-vision",
+        "object-detection",
+        "image-classification",
+        "edge-ai",
+        "onnx",
+        "pytorch",
+        "opencv",
+        "vision",
+        "yolo",
+        "applied-ml"
+      ],
+      "file_keywords": [
+        "vision",
+        "detector",
+        "yolo",
+        "onnx",
+        "opencv",
+        "cv2",
+        "image",
+        "frame",
+        "bbox",
+        "segmentation",
+        "inference",
+        "preprocess",
+        "calibrate"
+      ]
+    }
+  },
+  {
+    "slug": "embedded-firmware",
+    "name": "Embedded Systems & Real-Time Firmware",
+    "description": "Deterministic microcontrollers, RTOS task scheduling, DMA drivers, hardware buses, and power-fail storage.",
+    "adjacent": [
+      "applied-ml-vision",
+      "local-first-dev-infra"
+    ],
+    "indicators": {
+      "dependencies": [
+        "freertos",
+        "platformio",
+        "zephyr",
+        "cmsis",
+        "stm32",
+        "esp-idf",
+        "arduino",
+        "mbed",
+        "libopencm3",
+        "tinyusb"
+      ],
+      "languages": [
+        "C",
+        "C++",
+        "Assembly",
+        "Rust"
+      ],
+      "topics": [
+        "embedded",
+        "firmware",
+        "rtos",
+        "freertos",
+        "platformio",
+        "microcontroller",
+        "stm32",
+        "esp32",
+        "can-bus",
+        "can-fd",
+        "bms",
+        "iot"
+      ],
+      "file_keywords": [
+        "firmware",
+        "platformio",
+        "freertos",
+        "rtos",
+        "dma",
+        "spi",
+        "i2c",
+        "uart",
+        "can_fd",
+        "canfd",
+        "isr",
+        "hal",
+        "gpio",
+        "flash",
+        "ringbuffer",
+        "watchdog"
+      ]
+    }
+  },
+  {
+    "slug": "web-apps-frontend",
+    "name": "Web & Mobile Applications",
+    "description": "Interactive frontend architectures, client state synchronization, browser/mobile apps, and full-stack product UI.",
+    "adjacent": [
+      "local-first-dev-infra",
+      "fintech-saas"
+    ],
+    "indicators": {
+      "dependencies": [
+        "react",
+        "react-dom",
+        "react-native",
+        "next",
+        "vue",
+        "nuxt",
+        "svelte",
+        "angular",
+        "tailwindcss",
+        "redux",
+        "zustand",
+        "vite",
+        "webpack"
+      ],
+      "languages": [
+        "TypeScript",
+        "JavaScript",
+        "HTML",
+        "CSS",
+        "SCSS",
+        "Swift",
+        "Kotlin",
+        "Dart"
+      ],
+      "topics": [
+        "frontend",
+        "react",
+        "nextjs",
+        "web-app",
+        "mobile-app",
+        "ui",
+        "spa",
+        "tailwind",
+        "browser",
+        "react-native"
+      ],
+      "file_keywords": [
+        "components",
+        "pages",
+        "hooks",
+        "jsx",
+        "tsx",
+        "styles",
+        "css",
+        "frontend",
+        "modal",
+        "navbar",
+        "form",
+        "state"
+      ]
+    }
+  },
+  {
+    "slug": "data-engineering",
+    "name": "Data Pipelines & Analytics",
+    "description": "Streaming ingestion, ETL workflows, OLAP query execution, telemetry aggregation, and dataset versioning.",
+    "adjacent": [
+      "ml-infrastructure",
+      "applied-ml-vision"
+    ],
+    "indicators": {
+      "dependencies": [
+        "pandas",
+        "polars",
+        "duckdb",
+        "pyspark",
+        "spark",
+        "dbt",
+        "dbt-core",
+        "apache-airflow",
+        "airflow",
+        "dagster",
+        "prefect",
+        "pyarrow",
+        "clickhouse-connect",
+        "kafka"
+      ],
+      "languages": [
+        "SQL",
+        "Scala",
+        "PLpgSQL"
+      ],
+      "topics": [
+        "data-engineering",
+        "etl",
+        "elt",
+        "olap",
+        "duckdb",
+        "spark",
+        "airflow",
+        "dbt",
+        "analytics",
+        "data-pipeline",
+        "streaming"
+      ],
+      "file_keywords": [
+        "etl",
+        "pipeline",
+        "dag",
+        "ingest",
+        "transform",
+        "warehouse",
+        "parquet",
+        "schema",
+        "rollup",
+        "cohort",
+        "aggregator"
+      ]
+    }
+  },
+  {
+    "slug": "security-identity",
+    "name": "Security, Auth & Compliance",
+    "description": "Authentication protocols, RBAC/permissions, secrets handling, audit logging, cryptography, and AppSec.",
+    "adjacent": [
+      "fintech-saas",
+      "cloud-devops"
+    ],
+    "indicators": {
+      "dependencies": [
+        "cryptography",
+        "pyjwt",
+        "authlib",
+        "passlib",
+        "bcrypt",
+        "argon2-cffi",
+        "python-jose",
+        "casbin",
+        "opa",
+        "oauthlib",
+        "helmet",
+        "cors"
+      ],
+      "languages": [
+        "Rust",
+        "Go"
+      ],
+      "topics": [
+        "security",
+        "authentication",
+        "authorization",
+        "oauth",
+        "rbac",
+        "cryptography",
+        "audit-log",
+        "appsec",
+        "compliance",
+        "jwt"
+      ],
+      "file_keywords": [
+        "auth",
+        "oauth",
+        "jwt",
+        "rbac",
+        "acl",
+        "hmac",
+        "crypto",
+        "cipher",
+        "audit",
+        "session",
+        "permission",
+        "token",
+        "sanitize"
+      ]
+    }
+  },
+  {
+    "slug": "cloud-devops",
+    "name": "Cloud Infrastructure & DevOps",
+    "description": "Container orchestration, CI/CD pipelines, IaC provisioning, cluster observability, and automated deployment.",
+    "adjacent": [
+      "distributed-backend",
+      "ml-infrastructure",
+      "security-identity"
+    ],
+    "indicators": {
+      "dependencies": [
+        "kubernetes",
+        "boto3",
+        "pulumi",
+        "docker",
+        "prometheus-client",
+        "opentelemetry-api",
+        "opentelemetry-sdk",
+        "ansible",
+        "fabric",
+        "paramiko"
+      ],
+      "languages": [
+        "HCL",
+        "Shell",
+        "Dockerfile",
+        "Makefile"
+      ],
+      "topics": [
+        "devops",
+        "kubernetes",
+        "docker",
+        "terraform",
+        "ci-cd",
+        "observability",
+        "opentelemetry",
+        "prometheus",
+        "helm",
+        "cloud-infrastructure"
+      ],
+      "file_keywords": [
+        "dockerfile",
+        "docker-compose",
+        "kubernetes",
+        "k8s",
+        "helm",
+        "terraform",
+        ".tf",
+        ".github/workflows",
+        "prometheus",
+        "grafana",
+        "deploy",
+        "ci"
+      ]
+    }
+  },
+  {
+    "slug": "other",
+    "name": "Outside the supported domains",
+    "description": "Ventures or projects whose stated work falls outside the supported software engineering domains.",
+    "adjacent": [],
+    "indicators": {
+      "dependencies": [],
+      "languages": [],
+      "topics": [],
+      "file_keywords": []
+    }
+  }
+]

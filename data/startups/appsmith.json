@@ -1,0 +1,47 @@
+{
+  "slug": "appsmith",
+  "name": "Appsmith",
+  "one_liner": "Open-source low-code platform for building reactive internal apps, workflows, and AI agent interfaces.",
+  "domain": "web-apps-frontend",
+  "tech_stack": [
+    "TypeScript",
+    "React",
+    "Java",
+    "Spring Boot",
+    "Redux",
+    "PostgreSQL"
+  ],
+  "hard_problems": [
+    {
+      "id": "am-reactive-dag-evaluation",
+      "title": "Deterministic reactive JavaScript DAG evaluation inside browser web workers",
+      "description": "Propagating widget and query state updates across complex low-code bindings without blocking 60 FPS canvas drag-and-drop."
+    },
+    {
+      "id": "am-untrusted-plugin-isolation",
+      "title": "Zero-leak datasource credential proxying and JS evaluation sandboxing",
+      "description": "Preventing SSRF and cross-tenant data leakage while letting builders invoke arbitrary SQL, REST, GraphQL, and AI connectors."
+    },
+    {
+      "id": "am-git-merge-visual-ast",
+      "title": "Three-way structural diffing for git-synced visual application trees",
+      "description": "Resolving concurrent developer changes on serialized widget DSL files without corrupting component layout references."
+    }
+  ],
+  "founder": {
+    "name": "Abhishek Nayak",
+    "role": "Co-Founder & CEO",
+    "email": "support@appsmith.com",
+    "x_handle": null,
+    "linkedin": null
+  },
+  "founders": "Abhishek Nayak, Nikhil Nandagopal, Arpit Mohan",
+  "started_in": "2019",
+  "headquarters": "San Francisco, USA & Bengaluru, India",
+  "funding_stage": "Series B",
+  "investment": "~$51.5M total (incl. $41M Series B)",
+  "lead_investors": "Insight Partners, Accel, Canaan Partners, OSS Capital",
+  "growth": "~30-90 employees; INR 10-50 Cr FY25 revenue with lean open-source execution",
+  "website": "https://www.appsmith.com",
+  "current_project": "Open-source internal application builder, reactive UI engine & AI workflow integrations"
+}

@@ -19,6 +19,15 @@ _llm_cache_override: bool | None = None
 _llm_cache_dir_var: contextvars.ContextVar[Path | None] = contextvars.ContextVar(
     "llm_cache_dir", default=None
 )
+_llm_cache_read_var: contextvars.ContextVar[bool] = contextvars.ContextVar(
+    "llm_cache_read", default=True
+)
+_llm_stage_var: contextvars.ContextVar[str] = contextvars.ContextVar(
+    "llm_stage", default="unknown"
+)
+_llm_counter_var: contextvars.ContextVar[dict[str, int] | None] = contextvars.ContextVar(
+    "llm_counter", default=None
+)
 _llm_cache_stats = {"hits": 0, "misses": 0, "writes": 0, "skipped_invalid": 0}
 
 
@@ -29,6 +38,72 @@ def scoped_llm_cache_dir(cache_dir: Path | None):
         yield
     finally:
         _llm_cache_dir_var.reset(token)
+
+
+@contextlib.contextmanager
+def scoped_llm_cache_read(enabled: bool):
+    token = _llm_cache_read_var.set(enabled)
+    try:
+        yield
+    finally:
+        _llm_cache_read_var.reset(token)
+
+
+@contextlib.contextmanager
+def scoped_llm_stage(stage: str):
+    token = _llm_stage_var.set(stage)
+    try:
+        yield
+    finally:
+        _llm_stage_var.reset(token)
+
+
+@contextlib.contextmanager
+def scoped_llm_call_counter():
+    counts = {"hits": 0, "misses": 0, "total": 0}
+    token = _llm_counter_var.set(counts)
+    try:
+        yield counts
+    finally:
+        _llm_counter_var.reset(token)
+
+
+def _bump_call_counter(hit: bool) -> None:
+    counts = _llm_counter_var.get()
+    if counts is None:
+        return
+    counts["total"] += 1
+    if hit:
+        counts["hits"] += 1
+    else:
+        counts["misses"] += 1
+
+
+def _infer_telemetry_stage(system: str | None) -> str:
+    stage = _llm_stage_var.get()
+    if stage == "session_questions" and system:
+        s_low = system.lower()
+        if "strictly audit interview question grounding" in s_low:
+            return "question_verify"
+        if "select source code files" in s_low:
+            return "question_file_select"
+        return "question_generate"
+    return stage
+
+
+def record_telemetry_event(event: dict[str, Any]) -> None:
+    scoped_dir = _llm_cache_dir_var.get()
+    if scoped_dir is None:
+        return
+    try:
+        cand_dir = scoped_dir.parent if scoped_dir.name == "llm" else scoped_dir
+        cand_dir.mkdir(parents=True, exist_ok=True)
+        out_path = cand_dir / "telemetry.jsonl"
+        payload = {"ts": datetime.now(timezone.utc).isoformat(), **event}
+        with out_path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(payload, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
 
 
 def _active_cache_dir() -> Path:
@@ -228,7 +303,7 @@ def _get_client(model_name: str | None = None) -> tuple[genai.Client, str]:
         raise RuntimeError("GEMINI_MODEL is not configured in .env")
     return genai.Client(
         api_key=settings.gemini_api_key,
-        http_options=types.HttpOptions(timeout=30000),
+        http_options=types.HttpOptions(timeout=90000),
     ), target_model
 
 
@@ -261,7 +336,9 @@ def call_llm(
     if active_dir != LLM_CACHE_DIR and not is_production_env():
         read_paths.append(LLM_CACHE_DIR / f"{cache_key}.json")
 
-    if cache_enabled:
+    t0 = time.monotonic()
+    telemetry_stage = _infer_telemetry_stage(system)
+    if cache_enabled and _llm_cache_read_var.get():
         for candidate_path in read_paths:
             if not candidate_path.exists():
                 continue
@@ -272,6 +349,17 @@ def call_llm(
                     cached_text, prompt, system, response_mime_type, response_schema
                 ):
                     _llm_cache_stats["hits"] += 1
+                    _bump_call_counter(hit=True)
+                    record_telemetry_event(
+                        {
+                            "kind": "llm_call",
+                            "stage": telemetry_stage,
+                            "model": target_model,
+                            "cache_hit": True,
+                            "status": 200,
+                            "elapsed_s": round(time.monotonic() - t0, 4),
+                        }
+                    )
                     return cached_text
             except (OSError, ValueError):
                 pass
@@ -311,13 +399,42 @@ def call_llm(
             text = (response.text or "").strip()
             break
         except errors.APIError as err:
-            if err.code in (503, 504) or (err.code == 429 and "PerDay" not in str(err)):
+            record_telemetry_event(
+                {
+                    "kind": "llm_error",
+                    "stage": telemetry_stage,
+                    "model": target_model,
+                    "cache_hit": False,
+                    "status": getattr(err, "code", None),
+                    "attempt": attempt + 1,
+                    "elapsed_s": round(time.monotonic() - t0, 4),
+                }
+            )
+            err_code = getattr(err, "code", None)
+            err_str = str(err)
+            if (
+                err_code in (500, 502, 503, 504)
+                or "504" in err_str
+                or "DEADLINE_EXCEEDED" in err_str
+                or (err_code == 429 and "PerDay" not in err_str)
+            ):
                 if attempt < 3:
                     time.sleep(2 ** attempt)
                     continue
             raise
 
     _llm_cache_stats["misses"] += 1
+    _bump_call_counter(hit=False)
+    record_telemetry_event(
+        {
+            "kind": "llm_call",
+            "stage": telemetry_stage,
+            "model": target_model,
+            "cache_hit": False,
+            "status": 200,
+            "elapsed_s": round(time.monotonic() - t0, 4),
+        }
+    )
     if cache_enabled:
         if _is_cacheable_response(text, prompt, system, response_mime_type, response_schema):
             try:

@@ -1,0 +1,46 @@
+{
+  "slug": "cropin",
+  "name": "Cropin",
+  "one_liner": "Geospatial AI and predictive crop phenology modeling for global agricultural supply chains.",
+  "domain": "applied-ml-vision",
+  "tech_stack": [
+    "Python",
+    "PyTorch",
+    "OpenCV",
+    "FastAPI",
+    "TensorRT"
+  ],
+  "hard_problems": [
+    {
+      "id": "ci-phenology-drift",
+      "title": "Multi-spectral crop phenology stage drift across fragmented smallholdings",
+      "description": "Crop classification models trained on uniform monoculture farmland degrade significantly across sub-acre smallholder plots with mixed intercropping and uneven sowing dates."
+    },
+    {
+      "id": "ci-synthetic-aperture-radar",
+      "title": "Synthetic aperture radar backscatter coherence estimation",
+      "description": "Estimating soil moisture from Sentinel-1 SAR interferometry backscatter suffers extreme noise under heavy vegetation canopies and erratic rainfall bursts."
+    },
+    {
+      "id": "ci-edge-field-segmentation",
+      "title": "Real-time edge field boundary polygon segmentation",
+      "description": "Extracting farm parcel boundary vectors on low-power mobile inspection units must run within strict thermal and memory limits without cloud round-trips."
+    }
+  ],
+  "founder": {
+    "name": "Krishna Kumar",
+    "role": "Founder & CEO",
+    "email": "info@cropin.com",
+    "x_handle": null,
+    "linkedin": null
+  },
+  "founders": "Krishna Kumar (Founder & CEO), Chittaranjan Jena",
+  "started_in": "2010",
+  "headquarters": "Bengaluru, India",
+  "funding_stage": "Series D",
+  "investment": "~$44M-$48M raised + EUR 700k EU grant (Aug 2025)",
+  "lead_investors": "Google, Chiratae Ventures, ABC Impact, JSR Corporation, Gates Foundation SIF",
+  "growth": "~80-85 employees; INR 42.8 Cr FY25 revenue (18% CAGR); Walmart & Wipro partnerships",
+  "website": "https://www.cropin.com",
+  "current_project": "Cropin Sage generative agri-intelligence & Aksara 1.0 open-source agri micro-LM"
+}

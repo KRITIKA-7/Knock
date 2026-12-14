@@ -2,7 +2,7 @@
   "slug": "hyperbase",
   "name": "Hyperbase",
   "one_liner": "Offline-first SQLite sync engine for edge web and mobile apps.",
-  "domain": "Local-First Sync & Developer Infrastructure",
+  "domain": "local-first-dev-infra",
   "tech_stack": [
     "Python",
     "FastAPI",
@@ -34,5 +34,12 @@
     "email": "alex.hyperbase@example.com",
     "x_handle": "@alex_exampleton",
     "linkedin": "https://linkedin.com/in/alex-exampleton-fake"
-  }
+  },
+  "started_in": "2023",
+  "headquarters": "Bengaluru / Remote",
+  "funding_stage": "Pre-Seed",
+  "investment": "$750K Pre-Seed",
+  "lead_investors": "DeVC, Operator Angels",
+  "growth": "6-12 engineers · Open-source offline sync engine",
+  "website": "https://hyperbase.example.com"
 }

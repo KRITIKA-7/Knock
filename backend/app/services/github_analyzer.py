@@ -7,7 +7,7 @@ import tomllib
 from datetime import datetime, timezone
 from pathlib import PurePosixPath
 from typing import Literal
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 import httpx
 
@@ -94,40 +94,48 @@ def _request_with_rate_limit(
     accept: str = "application/vnd.github+json",
 ) -> httpx.Response:
     headers = _build_headers(accept=accept)
-    for attempt in range(2):
-        response = client.get(url, params=params, headers=headers)
-        if response.status_code in (403, 429):
-            remaining = response.headers.get("X-RateLimit-Remaining")
-            retry_after = response.headers.get("Retry-After")
-            reset_ts = response.headers.get("X-RateLimit-Reset")
+    max_network_attempts = 3
+    for net_attempt in range(max_network_attempts):
+        try:
+            response = client.get(url, params=params, headers=headers)
+            if response.status_code in (403, 429):
+                remaining = response.headers.get("X-RateLimit-Remaining")
+                retry_after = response.headers.get("Retry-After")
+                reset_ts = response.headers.get("X-RateLimit-Reset")
 
-            is_rate_limited = response.status_code == 429 or remaining == "0" or retry_after is not None
-            if not is_rate_limited:
-                return response
+                is_rate_limited = response.status_code == 429 or remaining == "0" or retry_after is not None
+                if not is_rate_limited:
+                    return response
 
-            wait_seconds = 0
-            if retry_after and retry_after.isdigit():
-                wait_seconds = int(retry_after)
-            elif reset_ts and reset_ts.isdigit():
-                wait_seconds = max(0, int(reset_ts) - int(time.time()) + 1)
+                wait_seconds = 0
+                if retry_after and retry_after.isdigit():
+                    wait_seconds = int(retry_after)
+                elif reset_ts and reset_ts.isdigit():
+                    wait_seconds = max(0, int(reset_ts) - int(time.time()) + 1)
 
-            if attempt == 0 and 0 < wait_seconds <= MAX_RATE_WAIT_SECONDS:
-                time.sleep(wait_seconds)
-                continue
+                if net_attempt < max_network_attempts - 1 and 0 < wait_seconds <= MAX_RATE_WAIT_SECONDS:
+                    time.sleep(wait_seconds)
+                    continue
 
-            reset_info = f" (resets in {wait_seconds}s)" if wait_seconds > 0 else ""
-            raise RuntimeError(
-                f"GitHub API rate limit exceeded{reset_info}. Configure GITHUB_TOKEN in .env."
-            )
-        return response
+                reset_info = f" (resets in {wait_seconds}s)" if wait_seconds > 0 else ""
+                raise RuntimeError(
+                    f"GitHub API rate limit exceeded{reset_info}. Configure GITHUB_TOKEN in .env."
+                )
+            return response
+        except (httpx.RemoteProtocolError, httpx.ReadTimeout, httpx.ConnectTimeout, httpx.ConnectError) as err:
+            if net_attempt == max_network_attempts - 1:
+                raise
+            time.sleep(0.5 * (net_attempt + 1))
+            continue
     return response
 
 
 def fetch_file(full_name: str, path: str, max_bytes: int = 20000) -> str | None:
+    from backend.app.config import is_sensitive_credential_path
     clean_path = path.lstrip("/")
-    if not clean_path:
+    if not clean_path or is_sensitive_credential_path(clean_path):
         return None
-    with httpx.Client(timeout=20.0, follow_redirects=True) as client:
+    with httpx.Client(timeout=25.0, follow_redirects=True, transport=httpx.HTTPTransport(retries=2)) as client:
         return _fetch_file_with_client(client, full_name, clean_path, max_bytes=max_bytes)
 
 
@@ -336,14 +344,65 @@ def _is_excluded_from_line_stats(file_entry: dict, file_sizes: dict[str, int]) -
     return False
 
 
+def _parse_link_last_page(link_header: str | None) -> int | None:
+    if not link_header:
+        return None
+    for part in link_header.split(","):
+        if 'rel="last"' not in part and "rel='last'" not in part:
+            continue
+        match = re.search(r"<([^>]+)>", part)
+        if not match:
+            continue
+        query = parse_qs(urlparse(match.group(1)).query)
+        raw_page = (query.get("page") or [None])[0]
+        if raw_page and raw_page.isdigit():
+            return int(raw_page)
+    return None
+
+
+def _resolve_total_commit_count(
+    client: httpx.Client,
+    full_name: str,
+    fetched_count: int,
+    last_page_resp: httpx.Response | None,
+) -> int:
+    if fetched_count < MAX_COMMITS_CAP:
+        return fetched_count
+    fallback = fetched_count
+    last_page_100 = (
+        _parse_link_last_page(last_page_resp.headers.get("Link"))
+        if last_page_resp is not None
+        else None
+    )
+    if last_page_100 is not None and last_page_100 * 100 > fallback:
+        fallback = last_page_100 * 100
+
+    try:
+        resp = _request_with_rate_limit(
+            client,
+            f"{GITHUB_API_BASE}/repos/{full_name}/commits",
+            params={"per_page": 1, "page": 1},
+        )
+        if resp.status_code == 200:
+            exact = _parse_link_last_page(resp.headers.get("Link"))
+            if exact is not None and exact >= fetched_count:
+                return exact
+    except (httpx.HTTPError, RuntimeError, ValueError):
+        pass
+    return fallback
+
+
 def _analyze_commits(
     client: httpx.Client,
     full_name: str,
     username: str,
     confirmed_emails: set[str],
     file_sizes: dict[str, int],
+    candidate_confirmed_emails: set[str] | None = None,
+    owner_matches_user: bool = True,
 ) -> dict:
     all_commits: list[dict] = []
+    last_page_resp: httpx.Response | None = None
     for page in range(1, (MAX_COMMITS_CAP // 100) + 1):
         url = f"{GITHUB_API_BASE}/repos/{full_name}/commits"
         response = _request_with_rate_limit(
@@ -354,6 +413,7 @@ def _analyze_commits(
         if response.status_code in (404, 409):
             break
         response.raise_for_status()
+        last_page_resp = response
         batch = response.json()
         if not isinstance(batch, list) or not batch:
             break
@@ -362,10 +422,25 @@ def _analyze_commits(
             break
 
     all_commits = all_commits[:MAX_COMMITS_CAP]
-    total_commit_count = len(all_commits)
+    total_commit_count = _resolve_total_commit_count(
+        client,
+        full_name,
+        len(all_commits),
+        last_page_resp,
+    )
     target = username.lower()
 
-    known_user_emails: set[str] = set(confirmed_emails)
+    effective_candidate_emails: set[str] = (
+        {
+            e.strip().lower()
+            for e in (candidate_confirmed_emails or set())
+            if e and e.strip()
+        }
+        - confirmed_emails
+        if owner_matches_user
+        else set()
+    )
+    known_user_emails: set[str] = set(confirmed_emails) | effective_candidate_emails
     for commit in all_commits:
         gh_login = ((commit.get("author") or {}).get("login") or "").lower()
         if gh_login == target:
@@ -376,9 +451,11 @@ def _analyze_commits(
     user_commits: list[dict] = []
     user_dates: list[str] = []
     user_commit_count = 0
+    github_linked_commit_count = 0
     unlinked_commit_count = 0
     other_author_count = 0
     confirmed_email_commit_count = 0
+    candidate_confirmed_commit_count = 0
     unlinked_raw: list[tuple[str, str]] = []
 
     for commit in all_commits:
@@ -391,22 +468,31 @@ def _analyze_commits(
         ts = git_author.get("date") or (commit_meta.get("committer") or {}).get("date")
 
         is_login_match = gh_login.lower() == target
-        is_email_confirmed = bool(git_email_lower and git_email_lower in confirmed_emails)
+        is_verified_email = bool(git_email_lower and git_email_lower in confirmed_emails)
+        is_candidate_email = bool(
+            owner_matches_user and git_email_lower and git_email_lower in effective_candidate_emails
+        )
 
         if not gh_login:
             unlinked_commit_count += 1
             unlinked_raw.append((git_name, git_email))
 
-        if is_email_confirmed:
+        if is_login_match:
+            github_linked_commit_count += 1
+
+        if is_verified_email and (is_login_match or not gh_login or owner_matches_user):
             confirmed_email_commit_count += 1
 
-        if is_login_match or (not gh_login and is_email_confirmed):
+        if is_candidate_email:
+            candidate_confirmed_commit_count += 1
+
+        if is_login_match or (not gh_login and (is_verified_email or is_candidate_email)):
             user_commit_count += 1
             user_commits.append(commit)
             if isinstance(ts, str) and ts:
                 user_dates.append(ts)
         elif gh_login and not is_login_match:
-            if is_email_confirmed:
+            if is_candidate_email or (is_verified_email and owner_matches_user):
                 user_commit_count += 1
                 user_commits.append(commit)
                 if isinstance(ts, str) and ts:
@@ -473,13 +559,22 @@ def _analyze_commits(
         if filtered_counts and total_filtered > 0:
             largest_commit_share = round(max(filtered_counts) / total_filtered, 4)
 
+    commit_share = (
+        round(github_linked_commit_count / total_commit_count, 6)
+        if total_commit_count > 0
+        else 0.0
+    )
+
     return {
         "user_commit_count": user_commit_count,
+        "github_linked_commit_count": github_linked_commit_count,
         "unlinked_commit_count": unlinked_commit_count,
         "unlinked_identities": unlinked_identities,
         "other_author_count": other_author_count,
         "confirmed_email_commit_count": confirmed_email_commit_count,
+        "candidate_confirmed_commit_count": candidate_confirmed_commit_count,
         "total_commit_count": total_commit_count,
+        "commit_share": commit_share,
         "first_commit_at": first_commit_at,
         "last_commit_at": last_commit_at,
         "active_days": active_days,
@@ -592,8 +687,11 @@ def _build_repo_evidence(
     username: str,
     confirmed_emails: set[str],
     source: Literal["resume_link", "recent_list"],
+    candidate_confirmed_emails: set[str] | None = None,
 ) -> RepoEvidence:
     full_name = repo_data["full_name"]
+    owner_login = ((repo_data.get("owner") or {}).get("login") or full_name.split("/")[0]).strip()
+    owner_matches_user = bool(owner_login and owner_login.lower() == username.lower())
     is_fork = bool(repo_data.get("fork", False))
 
     if is_fork and "parent" not in repo_data:
@@ -614,11 +712,14 @@ def _build_repo_evidence(
         dependencies: list[str] = []
         commit_stats = {
             "user_commit_count": 0,
+            "github_linked_commit_count": 0,
             "unlinked_commit_count": 0,
             "unlinked_identities": [],
             "other_author_count": 0,
             "confirmed_email_commit_count": 0,
+            "candidate_confirmed_commit_count": 0,
             "total_commit_count": 0,
+            "commit_share": 0.0,
             "first_commit_at": None,
             "last_commit_at": None,
             "active_days": 0,
@@ -638,6 +739,8 @@ def _build_repo_evidence(
             username,
             confirmed_emails,
             file_sizes,
+            candidate_confirmed_emails=candidate_confirmed_emails,
+            owner_matches_user=owner_matches_user,
         )
 
     parent_full_name: str | None = None
@@ -657,6 +760,8 @@ def _build_repo_evidence(
     return RepoEvidence(
         name=repo_data["name"],
         full_name=full_name,
+        owner_login=owner_login,
+        owner_matches_user=owner_matches_user,
         url=repo_data["html_url"],
         description=repo_data.get("description"),
         homepage=homepage,
@@ -672,11 +777,14 @@ def _build_repo_evidence(
         total_file_count=total_file_count,
         dependencies=dependencies,
         user_commit_count=commit_stats["user_commit_count"],
+        github_linked_commit_count=commit_stats["github_linked_commit_count"],
         unlinked_commit_count=commit_stats["unlinked_commit_count"],
         unlinked_identities=commit_stats["unlinked_identities"],
         other_author_count=commit_stats["other_author_count"],
         confirmed_email_commit_count=commit_stats["confirmed_email_commit_count"],
+        candidate_confirmed_commit_count=commit_stats["candidate_confirmed_commit_count"],
         total_commit_count=commit_stats["total_commit_count"],
+        commit_share=commit_stats["commit_share"],
         first_commit_at=commit_stats["first_commit_at"],
         last_commit_at=commit_stats["last_commit_at"],
         active_days=commit_stats["active_days"],
@@ -692,6 +800,7 @@ def analyze_github(
     username: str,
     resume_repo_links: list[str] | None = None,
     confirmed_emails: list[str] | None = None,
+    candidate_confirmed_emails: list[str] | None = None,
 ) -> GitHubProfile:
     clean_username = username.strip()
     if not clean_username:
@@ -699,8 +808,13 @@ def analyze_github(
 
     links = resume_repo_links or []
     confirmed_set = {e.strip().lower() for e in (confirmed_emails or []) if e and e.strip()}
+    candidate_confirmed_set = {
+        e.strip().lower()
+        for e in (candidate_confirmed_emails or [])
+        if e and e.strip()
+    } - confirmed_set
 
-    with httpx.Client(timeout=20.0, follow_redirects=True) as client:
+    with httpx.Client(timeout=25.0, follow_redirects=True, transport=httpx.HTTPTransport(retries=2)) as client:
         user_resp = _request_with_rate_limit(client, f"{GITHUB_API_BASE}/users/{clean_username}")
         if user_resp.status_code == 404:
             raise ValueError(f"GitHub user not found: {clean_username}")
@@ -725,6 +839,8 @@ def analyze_github(
                     RepoEvidence(
                         name=repo_name,
                         full_name=requested_full,
+                        owner_login=owner,
+                        owner_matches_user=(owner.lower() == clean_username.lower()),
                         url=f"https://github.com/{requested_full}",
                         source="resume_link",
                         fetch_error="Repository not found or private (404)",
@@ -746,6 +862,7 @@ def analyze_github(
                     clean_username,
                     confirmed_set,
                     source="resume_link",
+                    candidate_confirmed_emails=candidate_confirmed_set,
                 )
             )
 
@@ -772,6 +889,7 @@ def analyze_github(
                             clean_username,
                             confirmed_set,
                             source="recent_list",
+                            candidate_confirmed_emails=candidate_confirmed_set,
                         )
                     )
 
@@ -780,3 +898,84 @@ def analyze_github(
         repos=repos,
         fetched_at=datetime.now(timezone.utc).isoformat(),
     )
+
+
+def candidate_has_commits_touching_path(
+    repo_full_name: str,
+    path: str,
+    repo: RepoEvidence | None,
+    github: GitHubProfile | None,
+    counters: dict[str, int] | None = None,
+) -> tuple[bool, str | None]:
+    if repo is None:
+        return False, "No repository evidence available"
+
+    if repo.owner_matches_user and repo.other_author_count == 0 and (repo.user_commit_count > 0 or repo.github_linked_commit_count > 0):
+        return True, None
+
+    clean_path = path.lstrip("/")
+    username = (github.username if github else repo.owner_login).strip().lower()
+    key = hashlib.sha256(f"{repo_full_name}|{clean_path}|{username}".encode("utf-8")).hexdigest()[:16]
+    from backend.app.config import BASE_DIR
+    cache_dir = BASE_DIR / "samples" / ".cache"
+    cache_path = cache_dir / f"commit_touch_{key}.json"
+    if cache_path.exists():
+        try:
+            data = json.loads(cache_path.read_text(encoding="utf-8"))
+            if isinstance(data, dict) and "has_commits" in data:
+                detail = data.get("last_touch_detail")
+                if detail:
+                    detail = re.sub(r"<[^>]+@[^>]+>|[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+", "", detail).strip()
+                return bool(data["has_commits"]), detail
+        except Exception:
+            pass
+
+    has_commits = False
+    last_touch_detail: str | None = None
+    try:
+        with httpx.Client(timeout=20.0, follow_redirects=True, transport=httpx.HTTPTransport(retries=2)) as client:
+            resp = _request_with_rate_limit(
+                client,
+                f"{GITHUB_API_BASE}/repos/{repo_full_name}/commits",
+                params={"path": clean_path, "per_page": 100},
+            )
+            if resp.status_code == 200:
+                commits = resp.json()
+                if isinstance(commits, list) and commits:
+                    candidate_logins = {username} if username else set()
+                    if repo.owner_login:
+                        candidate_logins.add(repo.owner_login.strip().lower())
+
+                    for c in commits:
+                        author_login = ((c.get("author") or {}).get("login") or "").strip().lower()
+                        committer_login = ((c.get("committer") or {}).get("login") or "").strip().lower()
+                        author_name = (((c.get("commit") or {}).get("author") or {}).get("name") or "").strip().lower()
+                        author_email = (((c.get("commit") or {}).get("author") or {}).get("email") or "").strip().lower()
+                        committer_email = (((c.get("commit") or {}).get("committer") or {}).get("email") or "").strip().lower()
+
+                        if any(l in candidate_logins for l in (author_login, committer_login) if l):
+                            has_commits = True
+                            break
+                        if username and (username in author_email or username in committer_email or username in author_name):
+                            has_commits = True
+                            break
+
+                    if not has_commits:
+                        last_c = commits[0]
+                        sha = last_c.get("sha", "")[:7]
+                        c_auth = (last_c.get("author") or {}).get("login") or "unlinked"
+                        last_touch_detail = f"commit {sha} by {c_auth}"
+            elif resp.status_code in (404, 409):
+                has_commits = bool(repo.owner_matches_user and (repo.commit_share or 0) >= 0.5)
+    except Exception:
+        has_commits = bool(repo.owner_matches_user and (repo.commit_share or 0) >= 0.5)
+
+    if last_touch_detail:
+        last_touch_detail = re.sub(r"<[^>]+@[^>]+>|[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+", "", last_touch_detail).strip()
+
+    try:
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        cache_path.write_text(json.dumps({"has_commits": has_commits, "last_touch_detail": last_touch_detail}), encoding="utf-8")
+    except OSError:
+        pass
+    return has_commits, last_touch_detail

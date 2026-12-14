@@ -1,0 +1,47 @@
+{
+  "slug": "hyperverge",
+  "name": "HyperVerge",
+  "one_liner": "Enterprise AI identity verification, anti-deepfake biometrics, and KYC/AML automation (HyperVerge ONE).",
+  "domain": "applied-ml-vision",
+  "tech_stack": [
+    "Python",
+    "PyTorch",
+    "ONNX Runtime",
+    "C++",
+    "FastAPI",
+    "Kubernetes"
+  ],
+  "hard_problems": [
+    {
+      "id": "hv-presentation-injection-attack",
+      "title": "Detecting generative deepfakes and virtual-camera injection attacks",
+      "description": "Distinguishing real-time face swap streams, silicone masks, and replay spoofs from genuine selfie video under diverse mobile ISPs."
+    },
+    {
+      "id": "hv-low-light-ocr",
+      "title": "Document tamper verification and multilingual OCR under heavy motion blur",
+      "description": "Extracting structured identity fields and holographic watermark fraud signals from skewed smartphone captures on budget devices."
+    },
+    {
+      "id": "hv-subsecond-biometric-pipeline",
+      "title": "High-concurrency biometric liveness and 1:N deduplication within tight SLA",
+      "description": "Executing cascade vision models with deterministic p99 latency during national-scale onboarding traffic spikes."
+    }
+  ],
+  "founder": {
+    "name": "Kedar Kulkarni",
+    "role": "Co-Founder & CEO",
+    "email": "contact@hyperverge.co",
+    "x_handle": null,
+    "linkedin": null
+  },
+  "founders": "Kedar Kulkarni (CEO), Vignesh Krishnakumar (CTO), Kishore Natarajan, Praveen Kumar, Saivenkatesh Ashokkumar",
+  "started_in": "2014",
+  "headquarters": "Bengaluru, India & Palo Alto, USA",
+  "funding_stage": "Seed",
+  "investment": "~$1M-$1.55M early seed (profitable & self-sustaining)",
+  "lead_investors": "New Enterprise Associates (NEA)",
+  "growth": "Profitable identity AI platform; won 2026 IndiaAI Face Authentication contract & Global Fintech Fest RegTech award; passed BixeLab deepfake tests",
+  "website": "https://www.hyperverge.co",
+  "current_project": "HyperVerge ONE KYC/AML suite, anti-deepfake liveness detection & sovereign face authentication"
+}

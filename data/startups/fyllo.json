@@ -1,0 +1,47 @@
+{
+  "slug": "fyllo",
+  "name": "Fyllo",
+  "one_liner": "Precision agriculture edge IoT canopy/soil sensors, LoRaWAN mesh firmware, and hyperlocal rain-forecast AI.",
+  "domain": "embedded-firmware",
+  "tech_stack": [
+    "C",
+    "FreeRTOS",
+    "LoRaWAN",
+    "ESP-IDF",
+    "MQTT",
+    "Python"
+  ],
+  "hard_problems": [
+    {
+      "id": "fy-lora-duty-cycle-exhaustion",
+      "title": "LoRaWAN 1% duty cycle limit exhaustion during rapid microclimate shifts",
+      "description": "Regulatory 1% duty-cycle caps prevent emergency transmission of frost and humidity alerts when ambient field conditions swing rapidly over short intervals."
+    },
+    {
+      "id": "fy-deep-sleep-rtc-drift",
+      "title": "Real-time clock oscillator drift in battery-powered deep sleep nodes",
+      "description": "Ambient temperature swings from 5C to 45C cause crystal oscillator drift, causing solar sensor nodes to miss scheduled network sync windows."
+    },
+    {
+      "id": "fy-soil-moisture-adc-noise",
+      "title": "Capacitive soil sensor ADC noise under fluctuating soil salinity",
+      "description": "Analog sensor readings fluctuate wildly due to chemical fertilizer salinity changes, necessitating on-chip digital filtering without draining coin-cell batteries."
+    }
+  ],
+  "founder": {
+    "name": "Sudhanshu Rai",
+    "role": "Co-Founder",
+    "email": "contact@fyllo.in",
+    "x_handle": null,
+    "linkedin": null
+  },
+  "founders": "Sudhanshu Rai, Sumit Sheoran",
+  "started_in": "2019",
+  "headquarters": "Bengaluru, India",
+  "funding_stage": "Series A",
+  "investment": "~$6.4M-$6.5M total (incl. $4M Series A, mid-2024)",
+  "lead_investors": "India Quotient, SIDBI Venture Capital",
+  "growth": "~70-89 employees; INR 10-50 Cr FY25 revenue (~47% CAGR)",
+  "website": "https://www.fyllo.in",
+  "current_project": "Solar edge canopy/soil IoT sensor nodes with LoRaWAN mesh & hyperlocal rain-forecast AI"
+}

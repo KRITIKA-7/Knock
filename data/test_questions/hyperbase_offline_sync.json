@@ -1,0 +1,18 @@
+{
+  "id": "q1",
+  "text": "In Sasya, frontend/src/pages/Community.jsx implements syncCommentsFromBackend using localStorage and polling intervals. What did you choose here, what breaks first when mobile field clients stay offline for 6-18 hours and reconnect with queued local mutations, and what would you change?",
+  "project_name": "Sasya",
+  "grounded_in": [
+    {
+      "kind": "fetched_file",
+      "detail": "frontend/src/pages/Community.jsx: syncCommentsFromBackend using localStorage and polling intervals",
+      "independent": true
+    }
+  ],
+  "startup_problem_id": "hb-offline-merge",
+  "time_limit_minutes": 15,
+  "context_chars": 850,
+  "context_preview": "const [posts, setPosts] = useState(() => { try { const saved = localStorage.getItem('sasya_community_posts_v6'); if (saved) return JSON.parse(saved); } catch {} return INITIAL_POSTS; }); const syncCommentsFromBackend = async () => { const updatedPosts = await Promise.all(posts.map(async (p) => { const res = await getCommunityComments(p.id); if (res?.success && Array.isArray(res.comments)) { const currentComments = [...p.comments]; for (const bc of res.comments) { const isAlreadyPresent = currentComments.some((c) => c.content?.trim() === bc.content?.trim() && (c.author?.toLowerCase() === (bc.author_name || bc.author_id || '').toLowerCase())); if (!isAlreadyPresent) currentComments.push({ id: `cloud_${bc.id || Date.now() + Math.random()}`, author: bc.author_name || bc.author_id || 'Farmer', ... }); } } })); setPosts(updatedPosts); };",
+  "verification_verdict": "YES",
+  "verification_reason": "The code demonstrates a client-side synchronization pattern using localStorage persistence, periodic polling, and basic deduplication logic when merging incoming comments with local state."
+}

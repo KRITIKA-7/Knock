@@ -637,7 +637,7 @@ Rules:
 - Deployment claims: STRONG only if repo.homepage is set AND a deploy config file exists in file_tree (vercel.json, render.yaml, Dockerfile, netlify.toml, Procfile). Otherwise MODERATE or INSUFFICIENT_EVIDENCE.
 - Feature claims: STRONG only when backed by fetched_files implementation source code (cite kind "fetched_file" on a real implementation file—NOT locale/i18n, docs, changelog, config, snapshot, fixture, or unrelated test files). Without implementation code in fetched_files, verdict MUST be MODERATE.
 - UNSUPPORTED is allowed ONLY when file_tree_truncated is false, readme_excerpt is non-empty, the claim type is "technology" or "feature", and nothing backs the claim. Otherwise use INSUFFICIENT_EVIDENCE.
-- CONTRADICTED only for affirmative conflicting evidence in the repo (e.g. claims React, while dependencies and readme_excerpt show Vue only).
+- CONTRADICTED only when file_tree_truncated is false AND the repository manifest/dependencies show an exclusive alternative (e.g. claims React, while dependencies and readme_excerpt show Vue only). If file_tree_truncated is true or no exclusive alternative manifest exists, use INSUFFICIENT_EVIDENCE.
 - If user_commit_count == 0 and unlinked_commit_count > 0: include "unlinked commits, candidate must confirm identity" in signals; NEVER use UNSUPPORTED or CONTRADICTED for unlinked commits.
 - Put is_fork, largest_commit_share, raw_largest_commit_share, active_days, and other_author_count observations in signals as plain factual notes. They may lower confidence (e.g., MODERATE instead of STRONG) or inform candidate_action, but never alone cause UNSUPPORTED or CONTRADICTED.
 - Every non-INSUFFICIENT_EVIDENCE verdict (including UNSUPPORTED and CONTRADICTED) MUST cite at least one EvidenceRef taken verbatim from repo.* or fetched_files.* (NEVER copy text from claim.source_excerpt into EvidenceRef.detail; for UNSUPPORTED, cite the examined manifest/README/file such as package.json or composer.json where the claimed item is absent):
@@ -1094,6 +1094,13 @@ def _finalize_claim_result(
             verdict = Verdict.INSUFFICIENT_EVIDENCE
             reason = f"{reason} (downgraded: UNSUPPORTED preconditions not met)".strip()
 
+    if verdict == Verdict.CONTRADICTED:
+        tree_complete = repo.fetch_error is None and not repo.file_tree_truncated
+        has_exclusive_manifest = any(ref.kind == "dependency" for ref in evidence) or bool(repo.dependencies)
+        if not (tree_complete and has_exclusive_manifest):
+            verdict = Verdict.INSUFFICIENT_EVIDENCE
+            reason = f"{reason} (downgraded: CONTRADICTED requires complete file tree and exclusive manifest alternative)".strip()
+
     if repo.user_commit_count == 0 and repo.unlinked_commit_count > 0:
         unlinked_msg = "unlinked commits, candidate must confirm identity"
         if not any(unlinked_msg in s.lower() for s in signals):
@@ -1445,6 +1452,202 @@ def _summarize_project(
     return summary, evidenced_proj
 
 
+_FOREIGN_CONTRIBUTION_LABEL = "contribution to someone else's repo"
+_FOREIGN_CAP_REASON_NOTE = " (verdict capped at MODERATE: contribution to someone else's repo)"
+
+
+def _repo_commit_share(repo: RepoEvidence) -> float:
+    if repo.total_commit_count > 0:
+        return repo.github_linked_commit_count / repo.total_commit_count
+    if repo.commit_share is not None:
+        return float(repo.commit_share)
+    return 0.0
+
+
+def _repo_counts_toward_gate(repo: RepoEvidence | None) -> bool:
+    if repo is None:
+        return False
+    if repo.owner_matches_user:
+        return True
+    return bool(
+        repo.github_linked_commit_count >= settings.min_linked_commits_foreign_repo
+        and _repo_commit_share(repo) >= settings.min_foreign_commit_share
+    )
+
+
+def _refresh_project_summary_counts(ps: ProjectSummary, proj_results: list[ClaimResult]) -> None:
+    if not proj_results:
+        return
+    counts = {v.value: 0 for v in Verdict}
+    strong_features = 0
+    moderate_features = 0
+    for res in proj_results:
+        counts[res.verdict.value] = counts.get(res.verdict.value, 0) + 1
+        if res.claim_type == "feature":
+            if res.verdict == Verdict.STRONG:
+                strong_features += 1
+            elif res.verdict == Verdict.MODERATE:
+                moderate_features += 1
+    ps.counts = counts
+    ps.strong_feature_claims = strong_features
+    if strong_features == 0:
+        ps.strong_independent_features = 0
+    ps.moderate_feature_claims = moderate_features
+
+
+def _foreign_exclusion_reason(repo: RepoEvidence, share: float) -> str:
+    linked = repo.github_linked_commit_count
+    total = repo.total_commit_count
+    min_commits = settings.min_linked_commits_foreign_repo
+    min_share = settings.min_foreign_commit_share
+    share_pct = share * 100.0
+    min_share_pct = min_share * 100.0
+    if total > 0:
+        detail = f"{linked}/{total} commits ({share_pct:.2f}% share)"
+    else:
+        detail = f"{linked} linked commit(s), 0 total commits ({share_pct:.2f}% share)"
+    reasons: list[str] = []
+    if linked < min_commits:
+        reasons.append(f"linked commits {linked} < {min_commits}")
+    if share < min_share:
+        reasons.append(f"commit share {share_pct:.2f}% < {min_share_pct:.0f}%")
+    why = " and ".join(reasons) if reasons else "non-owned threshold not met"
+    return (
+        f"Excluded from gate (not_owned): {detail}; {why}; "
+        f"claims capped at MODERATE ({_FOREIGN_CONTRIBUTION_LABEL})"
+    )
+
+
+def apply_repo_ownership_gate(report: EvidenceReport, github: GitHubProfile) -> EvidenceReport:
+    from backend.app.services.github_analyzer import candidate_has_commits_touching_path
+
+    repo_by_key = {r.full_name.strip().lower(): r for r in github.repos if r.full_name}
+    inferred_repo_by_proj: dict[str, str] = {}
+    results_by_proj: dict[str, list[ClaimResult]] = {}
+    for res in report.results:
+        proj_key = res.project_name.strip().lower()
+        if res.source_section == "projects":
+            results_by_proj.setdefault(proj_key, []).append(res)
+        if res.matched_repo and proj_key not in inferred_repo_by_proj:
+            inferred_repo_by_proj[proj_key] = res.matched_repo
+
+    report.min_linked_commits_foreign_repo = settings.min_linked_commits_foreign_repo
+    report.min_foreign_commit_share = settings.min_foreign_commit_share
+
+    not_owned_projects: set[str] = set()
+    for res in report.results:
+        if not res.matched_repo:
+            continue
+        repo = repo_by_key.get(res.matched_repo.strip().lower())
+        if repo is None:
+            continue
+        raw_share = _repo_commit_share(repo)
+        share_rounded = round(raw_share, 6)
+        res.commit_share = share_rounded
+
+        # Requirement 8: a feature claim backed only by files with no candidate commits
+        # is capped at MODERATE with the note "added by another contributor".
+        if res.claim_type == "feature":
+            file_refs = [ref for ref in res.evidence if ref.kind in ("file", "fetched_file")]
+            if file_refs:
+                file_paths: list[str] = []
+                for ref in file_refs:
+                    p = _extract_ref_path(ref, repo)
+                    if p:
+                        file_paths.append(p)
+                if file_paths:
+                    has_any_cand_commits = False
+                    for p in file_paths:
+                        has_c, _ = candidate_has_commits_touching_path(repo.full_name, p, repo, github)
+                        if has_c:
+                            has_any_cand_commits = True
+                            break
+                    if not has_any_cand_commits:
+                        res.verdict_cap = Verdict.MODERATE.value
+                        note = "added by another contributor"
+                        if note not in res.signals:
+                            res.signals.append(note)
+                        if res.verdict == Verdict.STRONG:
+                            res.capped_from = Verdict.STRONG.value
+                            res.verdict = Verdict.MODERATE
+                        if note not in res.reason:
+                            res.reason = f"{res.reason}; {note}".strip("; ")
+
+        if repo.owner_matches_user:
+            continue
+
+        res.contribution_label = _FOREIGN_CONTRIBUTION_LABEL
+        res.verdict_cap = Verdict.MODERATE.value
+        if _FOREIGN_CONTRIBUTION_LABEL not in res.signals:
+            res.signals.append(_FOREIGN_CONTRIBUTION_LABEL)
+        if res.verdict == Verdict.STRONG:
+            res.capped_from = Verdict.STRONG.value
+            res.verdict = Verdict.MODERATE
+            if _FOREIGN_CAP_REASON_NOTE not in res.reason:
+                res.reason = f"{res.reason}{_FOREIGN_CAP_REASON_NOTE}".strip()
+        if "capped at MODERATE" not in res.signals:
+            res.signals.append("capped at MODERATE")
+
+        if not _repo_counts_toward_gate(repo):
+            res.not_owned = True
+            if "not_owned" not in res.signals:
+                res.signals.append("not_owned")
+            not_owned_projects.add(res.project_name.strip().lower())
+        else:
+            res.not_owned = False
+
+    reason_by_proj: dict[str, str] = {}
+    for ps in report.projects:
+        proj_key = ps.project_name.strip().lower()
+        repo_name = ps.repo or inferred_repo_by_proj.get(proj_key)
+        repo = repo_by_key.get(repo_name.strip().lower()) if repo_name else None
+        _refresh_project_summary_counts(ps, results_by_proj.get(proj_key, []))
+        if repo is None:
+            continue
+        raw_share = _repo_commit_share(repo)
+        share_rounded = round(raw_share, 6)
+        ps.owner_matches_user = repo.owner_matches_user
+        ps.github_linked_commit_count = repo.github_linked_commit_count
+        ps.total_commit_count = repo.total_commit_count
+        ps.commit_share = share_rounded
+
+        if not repo.owner_matches_user:
+            ps.verdict_cap = Verdict.MODERATE.value
+            ps.contribution_label = _FOREIGN_CONTRIBUTION_LABEL
+            if not _repo_counts_toward_gate(repo):
+                ps.not_owned = True
+                ps.evidenced = False
+                ps.evidenced_reason = _foreign_exclusion_reason(repo, raw_share)
+                not_owned_projects.add(proj_key)
+            else:
+                ps.not_owned = False
+                share_pct = raw_share * 100.0
+                if _FOREIGN_CONTRIBUTION_LABEL not in ps.evidenced_reason:
+                    ps.evidenced_reason = (
+                        f"{ps.evidenced_reason}; {_FOREIGN_CONTRIBUTION_LABEL} "
+                        f"({repo.github_linked_commit_count}/{repo.total_commit_count} commits, "
+                        f"{share_pct:.2f}% share >= {settings.min_foreign_commit_share * 100:.0f}%; "
+                        f"claims capped at MODERATE)"
+                    )
+                reason_by_proj[proj_key] = ps.evidenced_reason
+
+    kept_ep: list[EvidencedProject] = []
+    for ep in report.evidenced_projects:
+        proj_key = ep.project_name.strip().lower()
+        if proj_key in not_owned_projects:
+            continue
+        if ep.repo and ep.repo.strip().lower() in repo_by_key and not _repo_counts_toward_gate(repo_by_key[ep.repo.strip().lower()]):
+            continue
+        if proj_key in reason_by_proj:
+            ep.reason = reason_by_proj[proj_key]
+        kept_ep.append(ep)
+    report.evidenced_projects = kept_ep
+    report.evidence_gate_passed = (
+        len(report.evidenced_projects) >= settings.min_projects_with_evidence
+    )
+    return report
+
+
 def check_resume(resume: ResumeProfile, github: GitHubProfile) -> EvidenceReport:
     repo_map: dict[str, RepoEvidence] = {}
     for repo in github.repos:
@@ -1503,7 +1706,7 @@ def check_resume(resume: ResumeProfile, github: GitHubProfile) -> EvidenceReport
 
     evidence_gate_passed = len(evidenced_projects) >= settings.min_projects_with_evidence
 
-    return EvidenceReport(
+    report = EvidenceReport(
         results=results,
         projects=project_summaries,
         evidenced_projects=evidenced_projects,
@@ -1514,3 +1717,4 @@ def check_resume(resume: ResumeProfile, github: GitHubProfile) -> EvidenceReport
         prompt_version=PROMPT_VERSION,
         created_at=datetime.now(timezone.utc).isoformat(),
     )
+    return apply_repo_ownership_gate(report, github)

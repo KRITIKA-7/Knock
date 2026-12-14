@@ -2,7 +2,7 @@
   "slug": "ledgernest",
   "name": "LedgerNest",
   "one_liner": "Automated recurring billing, usage metering, and revenue reporting for SaaS finance teams.",
-  "domain": "B2B SaaS Billing & Subscription Analytics",
+  "domain": "fintech-saas",
   "tech_stack": [
     "TypeScript",
     "React",
@@ -34,5 +34,12 @@
     "email": "casey.ledgernest@example.com",
     "x_handle": "@casey_ledgernest_fake",
     "linkedin": "https://linkedin.com/in/casey-ledgernest-fake"
-  }
+  },
+  "started_in": "2021",
+  "headquarters": "Mumbai, India",
+  "funding_stage": "Series A",
+  "investment": "$8.5M Series A",
+  "lead_investors": "Peak XV Surge, Elevation Capital",
+  "growth": "30-60 employees · 1,200+ mid-market finance teams",
+  "website": "https://ledgernest.example.com"
 }

@@ -1,0 +1,47 @@
+{
+  "slug": "satsure",
+  "name": "SatSure",
+  "one_liner": "Earth observation analytics and large-scale satellite raster intelligence (SatSure Sage).",
+  "domain": "data-engineering",
+  "tech_stack": [
+    "Python",
+    "Apache Spark",
+    "GDAL",
+    "PostGIS",
+    "Ray",
+    "ClickHouse"
+  ],
+  "hard_problems": [
+    {
+      "id": "ss-large-raster-tile-reprojection",
+      "title": "Tile reprojection stalls across multi-spectral satellite imagery cubes",
+      "description": "On-demand coordinate reference system reprojection across petabyte-scale multi-spectral satellite rasters bottlenecks interactive tile rendering under dynamic zoom queries."
+    },
+    {
+      "id": "ss-cloud-masking-edge",
+      "title": "Temporal cloud and shadow masking on Sentinel-2 bands",
+      "description": "Automated cloud edge detection algorithms misclassify high-albedo soil and flooded agricultural parcel boundaries during monsoon cloud cover seasons."
+    },
+    {
+      "id": "ss-geospatial-partition-skew",
+      "title": "Geospatial partition skew in distributed spatial joins",
+      "description": "Hotspot agricultural polygon clusters cause 80% executor idle time and out-of-memory errors in Apache Spark during regional crop yield audits."
+    }
+  ],
+  "founder": {
+    "name": "Prateep Basu",
+    "role": "Co-Founder & CEO",
+    "email": "info@satsure.co",
+    "x_handle": null,
+    "linkedin": null
+  },
+  "founders": "Prateep Basu, Rashmit Singh Sukhmani, Abhishek Raju",
+  "started_in": "2017",
+  "headquarters": "Bengaluru, India",
+  "funding_stage": "Series A",
+  "investment": "~$46M (INR 427 Cr) cumulatively incl. Series A (Series B initiated 2026)",
+  "lead_investors": "Baring PE India (Series A); Antariksh VC Fund / IN-SPACe-SIDBI (Series B target)",
+  "growth": "~128-137 employees; INR 31.5 Cr FY25 revenue (>200% CAGR); scaling SatSure Sage EO platform",
+  "website": "https://www.satsure.co",
+  "current_project": "SatSure Sage multi-sensor Earth observation data pipeline & high-resolution agricultural/infra analytics"
+}

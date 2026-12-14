@@ -18,3 +18,8 @@ CLAUDE.md
 *.sqlite
 *.sqlite3
 samples/.cache/
+data/briefs/_staging/
+*.bak
+*_audit.txt
+
+live_run_audit.txt

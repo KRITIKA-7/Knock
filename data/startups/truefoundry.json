@@ -1,0 +1,47 @@
+{
+  "slug": "truefoundry",
+  "name": "TrueFoundry",
+  "one_liner": "Enterprise AI Gateway for LLMs, MCP tools & agents alongside Kubernetes multi-cloud GPU orchestration.",
+  "domain": "ml-infrastructure",
+  "tech_stack": [
+    "Python",
+    "Go",
+    "Kubernetes",
+    "PyTorch",
+    "vLLM",
+    "FastAPI"
+  ],
+  "hard_problems": [
+    {
+      "id": "tf-llm-gateway-failover",
+      "title": "Sub-10ms AI Gateway semantic routing and zero-drop provider fallback",
+      "description": "Handling streaming SSE token failover, rate-limit exhaustion, and per-tenant budget tracking without stalling multi-provider agent loops."
+    },
+    {
+      "id": "tf-fractional-gpu-packing",
+      "title": "Dynamic MIG/vGPU bin-packing across heterogeneous Kubernetes clusters",
+      "description": "Minimizing cold-start model weight hydration latency when autoscaling vLLM workers between spot and reserved GPU node pools."
+    },
+    {
+      "id": "tf-mcp-agent-governance",
+      "title": "Per-tenant RBAC and trace attribution across federated MCP agent tools",
+      "description": "Enforcing zero-trust OAuth propagation and PII redaction across multi-step autonomous enterprise tool invocations."
+    }
+  ],
+  "founder": {
+    "name": "Nikunj Bajaj",
+    "role": "Co-Founder & CEO",
+    "email": "support@truefoundry.com",
+    "x_handle": null,
+    "linkedin": null
+  },
+  "founders": "Nikunj Bajaj, Abhishek Choudhary, Anuraag Gutgutia",
+  "started_in": "2021",
+  "headquarters": "San Francisco, USA & Bengaluru, India",
+  "funding_stage": "Series A",
+  "investment": "~$21.3M total (incl. $19M Series A, Feb 2025)",
+  "lead_investors": "Intel Capital, Peak XV Partners, Eniac Ventures, Jump Capital",
+  "growth": "~145+ employees by late 2026 (tripled headcount in 2025)",
+  "website": "https://www.truefoundry.com",
+  "current_project": "TrueFoundry AI Gateway (LLM, MCP & Agent routing) and Kubernetes GPU cloud orchestration"
+}

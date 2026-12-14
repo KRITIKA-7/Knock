@@ -1,0 +1,47 @@
+{
+  "slug": "cloudsek",
+  "name": "CloudSEK",
+  "one_liner": "Predictive AI digital risk monitoring, attack surface discovery, and supply-chain threat intelligence.",
+  "domain": "security-identity",
+  "tech_stack": [
+    "Python",
+    "Go",
+    "PyTorch",
+    "Elasticsearch",
+    "Kafka",
+    "Kubernetes"
+  ],
+  "hard_problems": [
+    {
+      "id": "cs-darkweb-entity-resolution",
+      "title": "Multilingual threat-actor entity resolution across stealer-log streams",
+      "description": "Correlating leaked corporate tokens, spoofed domains, and credential combos cleanly across noisy unstructured threat feeds in near real-time."
+    },
+    {
+      "id": "cs-mobile-binary-analysis",
+      "title": "Automated static and taint analysis for secrets inside obfuscated APKs/IPAs",
+      "description": "Detecting exposed cloud keys and vulnerable SDK configurations across millions of consumer mobile builds in BeVigil."
+    },
+    {
+      "id": "cs-predictive-breach-scoring",
+      "title": "Low-false-positive ransomware precursor triage for enterprise SOC teams",
+      "description": "Prioritizing truly exploitable identity and vendor risks ahead of downstream extortion events in XVigil."
+    }
+  ],
+  "founder": {
+    "name": "Rahul Sasi",
+    "role": "Founder",
+    "email": "rahul@cloudsek.com",
+    "x_handle": null,
+    "linkedin": null
+  },
+  "founders": "Rahul Sasi",
+  "started_in": "2015",
+  "headquarters": "Bengaluru, India",
+  "funding_stage": "Series B",
+  "investment": "~$38M-$43M total (incl. $19M Series B1 May 2025 & $10M Series B2 Jan 2026)",
+  "lead_investors": "Connecticut Innovations, MassMutual Ventures, Commvault, Inflexor Ventures, Tenacity Ventures",
+  "growth": "~375-390 employees; 300+ enterprise clients for AI digital risk monitoring",
+  "website": "https://cloudsek.com",
+  "current_project": "XVigil & BeVigil predictive AI digital risk monitoring, leaked credential intelligence & ASM"
+}

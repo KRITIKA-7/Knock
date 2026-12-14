@@ -1,0 +1,47 @@
+{
+  "slug": "fasal",
+  "name": "Fasal",
+  "one_liner": "Precision horticulture AI, IoT microclimate sensing (FasalOne), and smart irrigation (FasalJet Pro).",
+  "domain": "applied-ml-vision",
+  "tech_stack": [
+    "Python",
+    "PyTorch",
+    "Scikit-learn",
+    "FastAPI",
+    "PostgreSQL",
+    "MQTT"
+  ],
+  "hard_problems": [
+    {
+      "id": "fasal-disease-epidemic-modeling",
+      "title": "Hyperlocal fungal and pest risk forecasting under noisy canopy telemetry",
+      "description": "Predicting disease incubation windows accurately across diverse microclimates despite missing soil/leaf-wetness readings from cellular dropouts."
+    },
+    {
+      "id": "fasal-closed-loop-irrigation",
+      "title": "Evapotranspiration-driven closed-loop irrigation scheduling in FasalJet",
+      "description": "Balancing crop stage water demand, pressure transients, and intermittent pump availability across large multi-zone horticulture farms."
+    },
+    {
+      "id": "fasal-sensor-drift-detection",
+      "title": "Automated anomaly detection for field probe biofouling and calibration drift",
+      "description": "Separating real sudden irrigation anomalies from gradual capacitive soil sensor drift before corrupting downstream yield advisories."
+    }
+  ],
+  "founder": {
+    "name": "Ananda Prakash Verma",
+    "role": "Co-Founder",
+    "email": "info@fasal.co",
+    "x_handle": null,
+    "linkedin": null
+  },
+  "founders": "Ananda Prakash Verma, Shailendra Tiwari",
+  "started_in": "2018",
+  "headquarters": "Bengaluru, India",
+  "funding_stage": "Series A",
+  "investment": "~$17.6M-$19.4M+ total (incl. $12M Series A, Dec 2023)",
+  "lead_investors": "TDK Ventures, British International Investment (BII), 3one4 Capital, Omnivore",
+  "growth": "Exited Fasal Fresh in Mar 2025 to scale core FasalOne IoT SaaS and FasalJet precision irrigation hardware",
+  "website": "https://fasal.co",
+  "current_project": "FasalOne farm intelligence & FasalJet / FasalJet Pro (2026) automated drip-irrigation control"
+}

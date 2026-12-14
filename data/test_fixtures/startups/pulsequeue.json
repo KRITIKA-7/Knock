@@ -2,7 +2,7 @@
   "slug": "pulsequeue",
   "name": "PulseQueue",
   "one_liner": "Multi-tenant workflow and approval automation for SMB operations teams.",
-  "domain": "B2B Workflow & Distributed Backend Systems",
+  "domain": "distributed-backend",
   "tech_stack": [
     "PHP",
     "Laravel",
@@ -29,5 +29,12 @@
     "email": "jordan.pulsequeue@example.com",
     "x_handle": "@jordan_placeholder",
     "linkedin": "https://linkedin.com/in/jordan-placeholder-fake"
-  }
+  },
+  "started_in": "2021",
+  "headquarters": "Seattle, WA / Remote",
+  "funding_stage": "Seed",
+  "investment": "$3.1M Seed",
+  "lead_investors": "First Round, Essence VC",
+  "growth": "15-25 employees · High-throughput webhook workers",
+  "website": "https://pulsequeue.example.com"
 }
