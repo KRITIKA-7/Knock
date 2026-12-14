@@ -1,6 +1,0 @@
-{
-  "framework": "nextjs",
-  "installCommand": "npm --prefix front install",
-  "buildCommand": "npm --prefix front run build",
-  "outputDirectory": "front/.next"
-}
